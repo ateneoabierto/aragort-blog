@@ -1,14 +1,17 @@
-.post-head { padding-top: 3.5rem; padding-bottom: 3rem; }
+/* The text starts on the first screen: only what helps you decide to read stands above it.
+   The version and the Markdown view wait at the end (.post-end). */
+.post-head { padding-top: 1rem; padding-bottom: 1.75rem; }
 .post-head .meta { font-size: .9375rem; color: var(--fg-2); margin: 0; }
 .post-head h1 { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(2.6rem, 11vw, 6.5rem); line-height: var(--display-leading); letter-spacing: var(--display-tracking); margin: 1.25rem 0 0; max-width: 11ch; }
 
 .post-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .rail { display: none; }
 @media (min-width: 1000px) {
-  .post-head { padding-top: 6rem; padding-bottom: 4.5rem; }
+  .post-head { padding-top: 3rem; padding-bottom: 3rem; }
+  .post-head h1 { max-width: 15ch; } /* a long title in four lines, not five */
   .post-grid { grid-template-columns: 150px minmax(0, 1fr); column-gap: 4.5rem; }
-  .post-grid > .prose, .post-grid > .source, .post-grid > .who, .post-grid > .done-card { grid-column: 2; }
-  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 3; height: 78vh; }
+  .post-grid > .prose, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .done-card { grid-column: 2; }
+  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 4; height: 78vh; }
   .rail .net { height: 78vh; width: auto; max-width: 150px; }
   /* The chapters sit beside the net, each at the height where it begins (set by reading.ts). */
   /* The dock: at rest the chapter numbers sit beside their nodes, with a dot beside the
@@ -61,7 +64,12 @@
 
 
 /* E's layer: version line, view switch, Markdown source, margin notes. */
-.ver { font: 500 .875rem/1.4 var(--mono); color: var(--fg-2); margin: 0 0 .6rem; }
+/* After the last line: the source of the text and when it last changed. */
+.post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-top: 1rem; font: 400 .9375rem/1.5 var(--ui); color: var(--fg-2); }
+.post-end p { margin: 0; }
+.post-end a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.post-end a:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
+.post-end a[hidden] { display: none; }
 .view { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; margin-top: 2rem; background: var(--panel); }
 .view { display: none; }
 .js .view { display: inline-flex; }
@@ -74,6 +82,7 @@
 .source .file { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; font: 500 .875rem/1.4 var(--mono); margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); min-width: 0; }
 .source .file a { min-width: 0; overflow-wrap: anywhere; }
 /* Copiar: an icon that turns into a check, with its word; the hue marks the done state. */
+.source .back { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; scroll-margin-top: 90px; }
 .source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
 .source .copy:hover { border-color: var(--fg-2); }
 .source .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

@@ -236,7 +236,7 @@ decoration that means nothing.
 ## Typography
 
 - **Geist** carries everything: display, UI and body. **Geist Mono** is for the source
-  view, the version line, footnote numbers and chapter numbers. Italic is never synthesized.
+  view, footnote numbers and chapter numbers. Italic is never synthesized.
 - **Display** is set huge and tight: weight 700, tracking −.055em, leading .92. Page
   titles (Escritos, Sobre mí, the post title, the featured post) use it.
 - **Titles** (index entries, chapters) are weight 620, tracking −.035em.
@@ -294,6 +294,12 @@ decoration that means nothing.
   the current one in the hue with a dot beside its node; hovering or focusing the rail opens
   a dock: each number grows into a pill with its title, the ones near the pointer magnified. From 1100px, footnotes
   move into a 14rem margin column. The Markdown view has "Copiar" beside the file link.
+  **The text starts on the first screen:** above it stand only the date and minutes, the
+  title, "Capítulos" (phone) and "Las tres ideas". "Ver en Markdown" and the last edition,
+  said in words, come after the last line.
+- **Página no encontrada:** the landing with its line cut. The wire leaves the net and ends in
+  a loose, open node; a new line starts at "Puedes seguir por aquí" and runs, at full
+  strength, through a station per post. The loose wire is drawn in the net's own units.
 - **Sobre mí:** most readers see it as the panel the header opens (below), but a search
   for David's name lands on the page, so the page is a first impression and opens the way
   the landing does. Its hero is the landing's at every width: title and the first
@@ -309,9 +315,9 @@ decoration that means nothing.
   the stations, not the line: amarillo at the top, rojo at the contacts, azul between.
   Every paragraph is a station set in the story's type, the credentials included: a
   sentence of names gets no size, colour or rule of its own.
-- **Nav:** one item. The post's Formato/Markdown toggle with a single segment -- a pill on
+- **Nav:** one item. A single segment -- a pill on
   a panel that raises while "Sobre mí" is open or is the page you are on, with no
-  transition: it swaps the way the toggle's buttons do, at once. "Escritos" is gone from
+  transition: it swaps at once. "Escritos" is gone from
   here; the wordmark is already the way home, and on the landing the tab only repeated the
   title under it.
 - **"Sobre mí" is a panel, not a departure.** It slides in from the right over what you are
@@ -351,8 +357,7 @@ or Ajustes' "Reducir movimiento".
   their own pages instead of scaling between them. The pages fade through: the old one is
   gone in 120ms, the new one rises 6px in over `--dur-page` from 60ms, so two pages of
   display type never overlap. Only the hue dot travels, from the landing entry to the post.
-  The nav's raised tab does not travel between pages -- it swaps like the Formato/Markdown
-  toggle. Same-origin pages are prerendered on hover or focus.
+  The nav's raised tab does not travel between pages -- it swaps at once. Same-origin pages are prerendered on hover or focus.
 - Each page's net stays on its own page.
 - **The net is alive:** every net drifts in 3D (each node has a depth; a few degrees of
   turn, near nodes move more). Each node hangs on a spring, so every force moves it with

@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+const page = readFileSync('src/pages/escritos/[slug].astro', 'utf8');
+const head = page.slice(page.indexOf('<header class="post-head">'), page.indexOf('</header>'));
+const end = page.slice(page.indexOf('<footer class="post-end">'), page.indexOf('</footer>'));
+
+it('keeps the version and the Markdown view out of the way of the first line', () => {
+  expect(head).toContain('<h1>');
+  expect(head).toContain('class="encorto"');
+  expect(head).not.toMatch(/\{version|data-view|class="view"/);
+});
+
+it('offers them once the text is read, as a real link that works without JS', () => {
+  expect(end).toContain('{version');
+  expect(end).toMatch(/<a [^>]*href=\{`\/escritos\/\$\{post\.slug\}\.md`\}[^>]*data-view="md"/);
+});
+
+it('gives the Markdown view its own way back', () => {
+  expect(page).toMatch(/<div class="source"[\s\S]*?data-view="read"[\s\S]*?<pre>/);
+});

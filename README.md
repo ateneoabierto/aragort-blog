@@ -40,9 +40,13 @@ Notes are standard Markdown footnotes, so the raw `.md` stays readable:
 
 Links to other sites open in a new tab and carry a ↗; nothing to write in the Markdown.
 
+### Reading time
+
+Minutes are the body's words at 220 per minute. Footnotes are left out: a post with fifty references is not five minutes longer to read.
+
 ### Versions
 
-A post is **v1 when published**. Each commit to its file **after the filename date** adds one version; drafting commits on or before that date do not count. From v2 on the post shows `v<n> · editado <date>`, where the date is the last commit after publication. The history comes from `git log --follow`, so renaming the file to move the date keeps it.
+A post is **v1 when published**. Each commit to its file **after the filename date** adds one version; drafting commits on or before that date do not count. From v2 on the post ends with `Última edición: <date> (versión <n>)`, where the date is the last commit after publication. The history comes from `git log --follow`, so renaming the file to move the date keeps it.
 
 **Dokploy must build with full git history.** In a shallow clone (depth 1, the usual CI default), or with no git at all, the history is incomplete. The site then shows **no version line at all**, never a wrong number. For the deploy step: set the Dokploy application's clone to full depth, or run `git fetch --unshallow` before `npm run build`. The Docker build keeps `.git` in its context for this reason (see `.dockerignore`) and installs `git` in the build stage.
 
@@ -121,11 +125,11 @@ docker run --rm -p 8080:80 aragort-blog
 curl -sI http://localhost:8080/escritos/por-que-deje-los-chatbots.md   # text/markdown; charset=utf-8
 ```
 
-The Dockerfile has two stages: Node builds the site (with `git`, for versions), then Caddy serves `dist/` on port 80. Caddy was chosen for its one-file config, which covers the `.md` content type, immutable caching for hashed assets and fonts, security headers and the redirect that sends any miss back to the landing. TLS is terminated in front of it (Traefik on Dokploy).
+The Dockerfile has two stages: Node builds the site (with `git`, for versions), then Caddy serves `dist/` on port 80. Caddy was chosen for its one-file config, which covers the `.md` content type, immutable caching for hashed assets and fonts, security headers and the 404 page (`src/pages/404.astro`), served with its real status for any miss. TLS is terminated in front of it (Traefik on Dokploy).
 
 ### Security headers
 
-`Strict-Transport-Security`, `Permissions-Policy` (every gated API denied; read aloud is speech synthesis, which is not gated), `Cross-Origin-Opener-Policy`, `X-Content-Type-Options` and `Referrer-Policy` are static, in the `Caddyfile`. `Cross-Origin-Resource-Policy` is deliberately **not** set: OG cards have to be fetchable cross-origin by social scrapers.
+`Strict-Transport-Security`, `Permissions-Policy` (every gated API denied; read aloud is speech synthesis, which is not gated), `Cross-Origin-Opener-Policy`, `X-Content-Type-Options` and `Referrer-Policy` are static, in the `Caddyfile`'s `(security)` snippet. The site and `handle_errors` both import it, because Caddy drops the site's own headers on an error response. `Cross-Origin-Resource-Policy` is deliberately **not** set: OG cards have to be fetchable cross-origin by social scrapers.
 
 **What this file says is the origin's half of the answer.** In production a Deflect CDN edge sits in front and *appends* its own copies of some of these, so the browser receives two values and the winner depends on the header:
 
