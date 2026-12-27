@@ -40,12 +40,15 @@ const filename = `${post.id}.md`;
         {post.draft && <span> · borrador</span>}
       </p>
       <h1>{post.title}</h1>
-      {chapters.length >= 3 && (
-        <details class="toc" data-chapters={chapters.length}>
-          <summary>Capítulos</summary>
-          <ol>{chapters.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>
-        </details>
-      )}
+      <div class="acts">
+        <button type="button" class="listen" data-escuchar><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>Escuchar</button>
+        {chapters.length >= 3 && (
+          <details class="toc" data-chapters={chapters.length}>
+            <summary>Capítulos</summary>
+            <ol>{chapters.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>
+          </details>
+        )}
+      </div>
       {post.resumen && (
         <aside class="encorto" aria-labelledby="encorto-title">
           <h2 id="encorto-title">Las tres ideas</h2>
@@ -83,15 +86,30 @@ const filename = `${post.id}.md`;
         <p class="dc-all"><a href="/">Todos los escritos</a></p>
       </aside>
     </div>
+    <section class="voz" data-voz aria-label="Lectura en voz alta" hidden>
+      <p><b data-voz-title></b><span data-voz-count></span><span data-voz-status role="status"></span></p>
+      <button type="button" data-voz-prev aria-label="Frase anterior"><span aria-hidden="true">‹</span></button>
+      <button type="button" data-voz-play aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>
+        <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z" /></svg>
+      </button>
+      <button type="button" data-voz-next aria-label="Frase siguiente"><span aria-hidden="true">›</span></button>
+      <button type="button" class="voz-rate" data-voz-rate>1×</button>
+      <button type="button" data-voz-close aria-label="Cerrar la lectura"><span aria-hidden="true">×</span></button>
+    </section>
   </article>
 </Base>
 
 <script>
   import { initThreads } from '../../scripts/threads';
+  import { initSpeech } from '../../scripts/speech';
   import { initResume } from '../../scripts/resume';
   import { whenActive } from '../../scripts/active';
   import { rememberHue } from '../../scripts/lasthue';
   initThreads();
+  // Imported statically: a dynamic import brings Vite's preload helper, which uses
+  // root-absolute URLs and breaks the preview served from a subpath.
+  initSpeech(document.querySelector<HTMLButtonElement>('[data-escuchar]')!, document.querySelector<HTMLElement>('[data-voz]')!);
   // The landing and "Sobre mí" open in the hue of the last post read.
   whenActive(() => rememberHue(document.documentElement.dataset.hue ?? 'amarillo'));
   // A prerendered post must not record a position the reader never reached.

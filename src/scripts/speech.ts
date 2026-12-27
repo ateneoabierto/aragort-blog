@@ -1,7 +1,7 @@
 /**
  * Leer en voz alta. Web Speech API only, with a local Spanish voice
  * (es-419 / es-VE first): no network speech services. If there is none,
- * the control stays visible and explains why it is unavailable. The sentence
+ * the player opens and explains why it is unavailable. The sentence
  * being read is highlighted with the CSS Custom Highlight API (no DOM
  * changes), or its paragraph as a fallback.
  */
@@ -32,14 +32,25 @@ function getVoices(synth: SpeechSynthesis): SpeechSynthesisVoice[] {
   try { return synth.getVoices(); } catch { return []; }
 }
 
-interface Sentence { block: HTMLElement; start: number; end: number; text: string; }
+interface Sentence { block: HTMLElement; start: number; end: number; text: string; chapter: string; }
 
-function splitSentences(block: HTMLElement): Sentence[] {
-  const text = block.textContent ?? '';
+/** The words of a block as they are heard: no note numbers, arrows or "(abre en otra pestaña)". */
+const SILENT = '.nref, .ext-arrow, .visually-hidden';
+function spokenNodes(block: HTMLElement): Text[] {
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  const out: Text[] = [];
+  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    if (!n.parentElement?.closest(SILENT)) out.push(n);
+  }
+  return out;
+}
+
+function splitSentences(block: HTMLElement, chapter: string): Sentence[] {
+  const text = spokenNodes(block).map((n) => n.data).join('');
   const out: Sentence[] = [];
   const push = (start: number, end: number) => {
     const t = text.slice(start, end).trim();
-    if (t) out.push({ block, start, end, text: t });
+    if (t) out.push({ block, start, end, text: t, chapter });
   };
   if ('Segmenter' in Intl) {
     for (const s of new Intl.Segmenter('es', { granularity: 'sentence' }).segment(text)) push(s.index, s.index + s.segment.length);
@@ -51,11 +62,10 @@ function splitSentences(block: HTMLElement): Sentence[] {
 }
 
 function rangeFor(s: Sentence): Range | null {
-  const walker = document.createTreeWalker(s.block, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   let pos = 0;
   let started = false;
-  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+  for (const n of spokenNodes(s.block)) {
     const len = n.data.length;
     if (!started && s.start < pos + len) { range.setStart(n, s.start - pos); started = true; }
     if (started && s.end <= pos + len) { range.setEnd(n, s.end - pos); return range; }
@@ -64,29 +74,43 @@ function rangeFor(s: Sentence): Range | null {
   return null;
 }
 
-export function initSpeech(section: HTMLElement): void {
+const RATES = [1, 1.2, 1.5, 0.8];
+
+/** `start` is the button by the title; `player` the bar it opens at the bottom. */
+export function initSpeech(start: HTMLButtonElement, player: HTMLElement): void {
   activeCleanup?.();
   activeCleanup = undefined;
 
-  const play = section.querySelector<HTMLButtonElement>('[data-voz-play]');
-  const stop = section.querySelector<HTMLButtonElement>('[data-voz-stop]');
-  const rate = section.querySelector<HTMLSelectElement>('[data-voz-rate]');
-  const status = section.querySelector<HTMLElement>('[data-voz-status]');
-  if (!play || !stop || !rate || !status) return;
+  const button = (name: string) => player.querySelector<HTMLButtonElement>(`[data-voz-${name}]`)!;
+  const [prev, play, next, rateButton, close] = ['prev', 'play', 'next', 'rate', 'close'].map(button) as
+    [HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement, HTMLButtonElement];
+  const title = player.querySelector<HTMLElement>('[data-voz-title]')!;
+  const count = player.querySelector<HTMLElement>('[data-voz-count]')!;
+  const status = player.querySelector<HTMLElement>('[data-voz-status]')!;
 
   const synth = getSpeechSynthesis();
   const supported = Boolean(synth && typeof SpeechSynthesisUtterance === 'function');
-  const blocks = [...document.querySelectorAll<HTMLElement>('.post .prose > :is(p, li, blockquote), .post .prose > :is(ul, ol) > li')];
-  const sentences = blocks.flatMap(splitSentences);
   const canHighlight = typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight === 'function';
 
-  let selectedVoice: SpeechSynthesisVoice | null = null;
-  let availabilityMessage: string | null = supported ? NO_LOCAL_VOICE : UNSUPPORTED;
-  let errorMessage: string | null = null;
+  let sentences: Sentence[] = [];
+  let voice: SpeechSynthesisVoice | null = null;
+  let message = '';
   let index = 0;
-  let mode: 'idle' | 'playing' | 'paused' = 'idle';
+  let playing = false;
+  let done = false;
+  let rate = 1;
   let generation = 0;
   let lit: HTMLElement | null = null;
+
+  /** The whole text in order, headings included, each sentence under its chapter. */
+  const collect = () => {
+    let chapter = document.querySelector('.post h1')?.textContent ?? '';
+    sentences = [...document.querySelectorAll<HTMLElement>('.post .prose > :is(h2, h3, p, blockquote), .post .prose > :is(ul, ol) > li')]
+      .flatMap((block) => {
+        if (block.tagName === 'H2') chapter = block.textContent ?? '';
+        return splitSentences(block, chapter);
+      });
+  };
 
   const mark = (sentence: Sentence | null) => {
     lit?.classList.remove('is-speaking');
@@ -96,142 +120,154 @@ export function initSpeech(section: HTMLElement): void {
     const range = canHighlight ? rangeFor(sentence) : null;
     if (range) CSS.highlights.set('voz', new Highlight(range));
     else { sentence.block.classList.add('is-speaking'); lit = sentence.block; }
-    const bounds = sentence.block.getBoundingClientRect();
-    if (bounds.top < 0 || bounds.bottom > innerHeight) {
-      sentence.block.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    // Between the header and the player, or it is brought there.
+    const r = (range ?? sentence.block).getBoundingClientRect();
+    if (!r.height) return; // the Markdown view is open over the text
+    const top = (document.querySelector('.site')?.getBoundingClientRect().bottom ?? 0) + 8;
+    if (r.top < top || r.bottom > innerHeight - player.offsetHeight - 24) {
+      scrollBy({ top: r.top - Math.max(top, innerHeight * 0.3), behavior: reduced() ? 'auto' : 'smooth' });
     }
   };
 
   const render = () => {
-    const unavailable = !supported || !selectedVoice;
-    play.disabled = unavailable;
-    stop.disabled = unavailable;
-    rate.disabled = unavailable;
-    play.textContent = mode === 'playing' ? 'Pausa' : mode === 'paused' ? 'Continuar' : 'Reproducir';
-    play.setAttribute('aria-pressed', String(mode === 'playing'));
-    status.textContent = errorMessage
-      ?? availabilityMessage
-      ?? (mode === 'idle' ? '' : `${mode === 'playing' ? 'Leyendo' : 'En pausa'} · ${selectedVoice?.name ?? ''}`);
+    const unavailable = !voice;
+    for (const b of [prev, play, next, rateButton]) b.hidden = unavailable;
+    play.dataset.state = playing ? 'playing' : 'paused';
+    play.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
+    prev.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index >= sentences.length - 1));
+    const label = `${String(rate).replace('.', ',')}×`;
+    rateButton.textContent = label;
+    rateButton.setAttribute('aria-label', `Velocidad ${label}`);
+    status.textContent = message || (done ? 'Fin del texto' : '');
+    const quiet = Boolean(status.textContent);
+    title.textContent = sentences[index]?.chapter ?? '';
+    count.textContent = `Frase ${index + 1} de ${sentences.length}`;
+    title.hidden = count.hidden = quiet;
   };
 
-  const cancelCurrent = () => {
+  /** Everything queued or being said stops, and its callbacks no longer count. */
+  const silence = () => {
     generation += 1;
     synth?.cancel();
   };
 
-  const finish = () => {
-    generation += 1;
-    mode = 'idle';
-    index = 0;
-    errorMessage = null;
-    mark(null);
-    render();
-  };
-
-  const speak = (sentenceIndex: number) => {
-    const sentence = sentences[sentenceIndex];
-    if (!sentence) { finish(); return; }
-    if (!synth || !selectedVoice) return;
-
-    index = sentenceIndex;
-    const currentGeneration = ++generation;
-    const voice = selectedVoice;
+  const speak = (i: number) => {
+    const sentence = sentences[i];
+    if (!synth || !voice) return;
+    if (!sentence) {
+      playing = false;
+      done = true;
+      index = 0;
+      mark(null);
+      render();
+      return;
+    }
+    silence();
+    index = i;
+    done = false;
+    message = '';
+    playing = true;
+    const current = generation;
     const utterance = new SpeechSynthesisUtterance(sentence.text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
-    utterance.rate = Number(rate.value) || 1;
-    utterance.onstart = () => {
-      if (currentGeneration !== generation) return;
-      mark(sentence);
-    };
-    utterance.onend = () => {
-      if (currentGeneration !== generation || mode !== 'playing' || index !== sentenceIndex) return;
-      speak(sentenceIndex + 1);
-    };
+    utterance.rate = rate;
+    utterance.onend = () => { if (current === generation) speak(i + 1); };
     utterance.onerror = () => {
-      if (currentGeneration !== generation) return;
-      generation += 1;
-      synth.cancel();
-      mode = 'idle';
-      mark(null);
-      errorMessage = PLAYBACK_ERROR;
+      if (current !== generation) return;
+      pause();
+      message = PLAYBACK_ERROR;
       render();
     };
+    mark(sentence);
+    render();
     synth.speak(utterance);
   };
 
-  const reset = () => {
-    cancelCurrent();
-    mode = 'idle';
-    index = 0;
-    errorMessage = null;
+  /** Pausing cancels, and playing says the sentence again from its start: on Android
+      speechSynthesis.pause() ends the utterance, so there is nothing to resume. */
+  const pause = () => {
+    silence();
+    playing = false;
+    render();
+  };
+
+  const toggle = () => (playing ? pause() : speak(index));
+
+  const step = (by: number) => {
+    if (!sentences[index + by]) return;
+    if (playing) { speak(index + by); return; }
+    index += by;
+    done = false;
+    mark(sentences[index]!);
+    render();
+  };
+
+  const refreshVoice = () => {
+    if (!supported || !synth || playing) return;
+    voice = pickVoice(getVoices(synth));
+    message = voice ? '' : NO_LOCAL_VOICE;
+    render();
+  };
+
+  const onStart = () => {
+    if (!player.hidden) { if (voice) toggle(); return; }
+    if (!sentences.length) collect();
+    player.hidden = false;
+    refreshVoice();
+    speak(index);
+    (voice ? play : close).focus({ preventScroll: true });
+  };
+
+  const onClose = () => {
+    // Focus goes to the text being heard, not back up to the title.
+    const block = index > 0 ? sentences[index]?.block : undefined;
+    pause();
     mark(null);
-    render();
+    index = 0;
+    done = false;
+    player.hidden = true;
+    if (block) block.tabIndex = -1;
+    (block ?? start).focus({ preventScroll: true });
   };
 
-  const onPlay = () => {
-    if (!synth || !supported || !selectedVoice) return;
-    errorMessage = null;
-    if (mode === 'playing') {
-      mode = 'paused';
-      synth.pause();
-    } else if (mode === 'paused') {
-      mode = 'playing';
-      synth.resume();
-    } else {
-      mode = 'playing';
-      cancelCurrent();
-      speak(index);
-    }
-    render();
+  const onRate = () => {
+    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]!;
+    if (playing) speak(index);
+    else render();
   };
 
-  const onRateChange = () => {
-    if (mode !== 'playing' || !synth || !selectedVoice) return;
-    const sentenceIndex = index;
-    cancelCurrent();
-    speak(sentenceIndex);
-    render();
-  };
-
-  const refreshAvailability = () => {
-    if (!supported || !synth || mode !== 'idle') return;
-    selectedVoice = pickVoice(getVoices(synth));
-    availabilityMessage = selectedVoice ? null : NO_LOCAL_VOICE;
-    render();
-  };
-
-  const onVoicesChanged = () => refreshAvailability();
   const onPageShow = (event: PageTransitionEvent) => {
-    if (event.persisted) refreshAvailability();
+    if (event.persisted) refreshVoice();
   };
   let cleanup: () => void;
   const onPageHide = (event: PageTransitionEvent) => {
-    cancelCurrent();
-    mode = 'idle';
-    mark(null);
+    pause();
     // Cached pages resume without rerunning initSpeech; keep their listeners.
     if (!event.persisted) cleanup();
-    render();
   };
   cleanup = () => {
-    if (synth) synth.removeEventListener('voiceschanged', onVoicesChanged);
+    synth?.removeEventListener('voiceschanged', refreshVoice);
     window.removeEventListener('pagehide', onPageHide);
     window.removeEventListener('pageshow', onPageShow);
     if (activeCleanup === cleanup) activeCleanup = undefined;
   };
 
-  play.addEventListener('click', onPlay);
-  stop.addEventListener('click', reset);
-  rate.addEventListener('change', onRateChange);
+  start.addEventListener('click', onStart);
+  prev.addEventListener('click', () => step(-1));
+  play.addEventListener('click', toggle);
+  next.addEventListener('click', () => step(1));
+  rateButton.addEventListener('click', onRate);
+  close.addEventListener('click', onClose);
   if (synth && supported) {
-    synth.addEventListener('voiceschanged', onVoicesChanged);
+    synth.addEventListener('voiceschanged', refreshVoice);
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
     activeCleanup = cleanup;
   }
 
-  section.hidden = false;
-  refreshAvailability();
+  message = supported ? NO_LOCAL_VOICE : UNSUPPORTED;
+  refreshVoice();
   render();
 }

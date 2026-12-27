@@ -23,6 +23,9 @@ export const SCHEMA = {
   motion: { attr: 'data-motion', values: ['auto', 'reduce'], default: 'auto' },
 } as const;
 
+/** What each size step is, in per cent: the same steps as --scale in global.css. */
+export const SIZE_PERCENT: Record<string, number> = { 1: 90, 2: 95, 3: 100, 4: 112, 5: 125 };
+
 export type Key = keyof typeof SCHEMA;
 export type Settings = { [K in Key]: (typeof SCHEMA)[K]['values'][number] };
 

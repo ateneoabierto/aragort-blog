@@ -21,6 +21,7 @@ beforeEach(() => {
       <input type="checkbox" data-key="focus" value="on">
       <input type="checkbox" data-key="links" value="all">
       <input type="checkbox" data-key="motion" value="reduce">
+      <button data-size-step="-1">A−</button><output data-size-value></output><button data-size-step="1">A+</button>
       <button data-ajustes-close>Cerrar</button>
       <button data-ajustes-reset>Restablecer</button>
     </section>`;
@@ -137,4 +138,31 @@ it('does not duplicate listeners when initialized again', () => {
   initSettingsPanel();
   document.querySelector<HTMLButtonElement>('[data-ajustes-open]')!.click();
   expect(document.getElementById('ajustes')!.hidden).toBe(false);
+});
+
+it('steps the text size, shows it, and holds at the limits', () => {
+  initSettingsPanel();
+  const [smaller, larger] = [...document.querySelectorAll<HTMLButtonElement>('[data-size-step]')] as [HTMLButtonElement, HTMLButtonElement];
+  const value = document.querySelector('[data-size-value]')!;
+  expect(value.textContent).toBe('100 %');
+
+  larger.click();
+  expect(document.documentElement.dataset.size).toBe('4');
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({ size: '4' });
+  larger.click();
+  larger.click();
+  expect(value.textContent).toBe('125 %');
+  expect(larger.getAttribute('aria-disabled')).toBe('true');
+
+  for (let i = 0; i < 6; i++) smaller.click();
+  expect(document.documentElement.dataset.size).toBe('1');
+  expect(smaller.getAttribute('aria-disabled')).toBe('true');
+  expect(larger.getAttribute('aria-disabled')).toBe('false');
+});
+
+it('makes way for a note opened over it', () => {
+  initSettingsPanel();
+  document.querySelector<HTMLButtonElement>('[data-ajustes-open]')!.click();
+  document.dispatchEvent(new CustomEvent('nota:open'));
+  expect(document.getElementById('ajustes')!.hidden).toBe(true);
 });

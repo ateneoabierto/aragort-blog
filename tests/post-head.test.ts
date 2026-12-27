@@ -19,3 +19,10 @@ it('offers them once the text is read, as a real link that works without JS', ()
 it('gives the Markdown view its own way back', () => {
   expect(page).toMatch(/<div class="source"[\s\S]*?data-view="read"[\s\S]*?<pre>/);
 });
+
+it('puts Escuchar and Capítulos in one row under the title, with its player on the page', () => {
+  const acts = head.slice(head.indexOf('<div class="acts">'));
+  expect(head.indexOf('<h1>')).toBeLessThan(head.indexOf('<div class="acts">'));
+  expect(acts).toMatch(/data-escuchar[\s\S]*<details class="toc"/);
+  expect(page).toContain('<section class="voz" data-voz');
+});

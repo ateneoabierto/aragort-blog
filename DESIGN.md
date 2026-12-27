@@ -297,7 +297,8 @@ decoration that means nothing.
   bottom. A note number never opens the line it sits on. After the text, a closed "Notas (n)"
   lists them all. The Markdown view has "Copiar" beside the file link.
   **The text starts on the first screen:** above it stand only the date and minutes, the
-  title, "Capítulos" (phone) and "Las tres ideas". "Ver en Markdown" and the last edition,
+  title, one row with "Escuchar" and "Capítulos" (on desktop "Escuchar" sits beside the
+  date and the rail carries the chapters) and "Las tres ideas". "Ver en Markdown" and the last edition,
   said in words, come after the last line.
 - **Página no encontrada:** the landing with its line cut. The wire leaves the net and ends in
   a loose, open node; a new line starts at "Puedes seguir por aquí" and runs, at full
@@ -344,8 +345,11 @@ decoration that means nothing.
 
 ## Depth
 
-Almost none. Surfaces are flat, separated by 1px rules. The only raised element is the
-Ajustes panel (a bottom sheet on phones, a popover on desktop). Depth comes from the net
+Almost none. Surfaces are flat, separated by 1px rules. The raised
+elements are the ones a reader calls up, all at the bottom of a phone, in thumb reach:
+Ajustes (a popover on desktop), a note, and the player while listening. None of them is
+modal or covers more than 58% of the screen, so the text they serve stays in sight, and
+a note closes Ajustes: one sheet at a time. Depth comes from the net
 passing behind type, not from shadows.
 
 ## Motion

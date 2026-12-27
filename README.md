@@ -70,13 +70,11 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 
 ## Reading settings, motion and the preview
 
-**Ajustes de lectura** (the "Aa Ajustes" button in the header) is a bottom sheet on phones and a popover on desktop. It offers:
-- primary preferences first: theme, text size and typeface;
-- text adjustments: line spacing, letter spacing and column width;
-- reading aids: highlighting the paragraph being read, underlining every link, and reducing motion;
-- the typeface choices are Sans (Geist), Serif (Newsreader), and Atkinson Hyperlegible; the additional families are downloaded only when chosen;
-- reading aloud on article pages, with a local Spanish voice only. The section stays visible when unavailable: its controls are disabled and the status distinguishes an unsupported browser (`Este navegador no admite la lectura en voz alta.`) from a device without a usable local Spanish voice (`No hay una voz local en español disponible en este dispositivo.`);
-- a separate reset control at the bottom returns every preference to its default.
+**Ajustes** (the "Aa Ajustes" button in the header) is a bottom sheet on phones, never taller than 58% of the screen so the text shows each change as it is made, and a popover on desktop. It offers:
+- first, theme (swatches in their own colours), text size (A− / A+ over five steps) and typeface: Sans (Geist), Serif (Newsreader) or Atkinson Hyperlegible, the last two downloaded only when chosen;
+- under "Más ajustes", line spacing, letter spacing and column width; highlighting the paragraph being read, underlining every link and reducing motion; and a reset for everything.
+
+**Escuchar** (beside "Capítulos" under a post's title; beside the date on desktop) reads the post aloud with a local Spanish voice only, and opens a small player at the bottom: previous and next sentence, pause, speed, close. It reads the headings and skips note numbers, notes and link decoration. When it cannot work, the player opens and says why: an unsupported browser (`Este navegador no admite la lectura en voz alta.`) or a device without a usable local Spanish voice (`No hay una voz local en español disponible en este dispositivo.`). Pausing cancels the sentence and playing says it again from its start, because on Android `speechSynthesis.pause()` ends the utterance.
 
 **Theme resolution:** the reader's saved choice first. With nothing saved, the OS preference applies (light or dark). With no preference, or none readable, the site is dark (OLED black). The base CSS is dark and a `prefers-color-scheme: light` rule applies only when nothing is saved, so there is no flash.
 
