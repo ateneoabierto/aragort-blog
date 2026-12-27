@@ -3,22 +3,9 @@
 	auto_https off
 }
 
-:80 {
-	root * /srv
-	encode zstd gzip
-
-	# Raw post sources: /escritos/<slug>.md
-	@markdown path *.md
-	header @markdown Content-Type "text/markdown; charset=utf-8"
-
-	# The /card contact file: text/vcard is what opens the phone's contact importer.
-	@vcard path *.vcf
-	header @vcard Content-Type "text/vcard; charset=utf-8"
-
-	# Hashed assets and fonts never change under the same name.
-	@immutable path /_astro/* /fonts/*
-	header @immutable Cache-Control "public, max-age=31536000, immutable"
-
+# Every response carries these, errors included: Caddy drops the site's own headers when it
+# hands a request to handle_errors, so both places import them.
+(security) {
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
@@ -38,12 +25,36 @@
 		import /etc/caddy/csp.caddy
 		-Server
 	}
+}
+
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	# Raw post sources: /escritos/<slug>.md
+	@markdown path *.md
+	header @markdown Content-Type "text/markdown; charset=utf-8"
+
+	# The /card contact file: text/vcard is what opens the phone's contact importer.
+	@vcard path *.vcf
+	header @vcard Content-Type "text/vcard; charset=utf-8"
+
+	# Hashed assets and fonts never change under the same name.
+	@immutable path /_astro/* /fonts/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	import security
 
 	file_server
 
-	# Anything missing goes back to the landing rather than a dead end.
-	handle_errors {
-		header -Server
-		redir * / 302
+	# A miss says so, with its real status, and lists what is published. The path it was
+	# looking for has already set its own headers (a year of cache under /_astro, Markdown
+	# for *.md), so the page sets them again.
+	handle_errors 404 {
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-cache"
+		import security
+		rewrite * /404.html
+		file_server
 	}
 }
