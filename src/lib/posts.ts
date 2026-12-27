@@ -40,9 +40,16 @@ export function formatDateEs(iso: string): string {
   return LONG.format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** Word count of a Markdown body (no frontmatter), ignoring syntax and URLs. */
+/** A footnote definition: its first paragraph, then any indented ones that continue it. */
+const FOOTNOTE = /^\[\^[^\]]+\]:[^\n]*(?:\n(?=\S)(?!\[\^)[^\n]+)*(?:\n+[ \t]{2,}\S[^\n]*)*/gm;
+
+/**
+ * Word count of a Markdown body (no frontmatter), ignoring syntax, URLs and footnotes:
+ * a post with fifty references is not five minutes longer to read.
+ */
 export function countWords(markdown: string): number {
   const text = markdown
+    .replace(FOOTNOTE, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')

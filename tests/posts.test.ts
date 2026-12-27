@@ -65,4 +65,19 @@ describe('countWords', () => {
   it('counts link text, not URLs or Markdown syntax', () => {
     expect(countWords('Un [enlace largo](https://example.com/a/b) y *énfasis*.')).toBe(5);
   });
+  it('leaves footnotes out: the reading time is the text\'s, not its references\'', () => {
+    const post = [
+      'Tres palabras aquí.[^1]',
+      '',
+      '[^1]: Una nota [con enlace](https://example.com),',
+      'que sigue en otra línea.',
+      '',
+      '    Y otro párrafo sangrado.',
+      '',
+      '[^dos]: Otra nota.',
+      '',
+      'Dos más.',
+    ].join('\n');
+    expect(countWords(post)).toBe(5);
+  });
 });
