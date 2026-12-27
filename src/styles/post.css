@@ -10,8 +10,8 @@
   .post-head { padding-top: 3rem; padding-bottom: 3rem; }
   .post-head h1 { max-width: 15ch; } /* a long title in four lines, not five */
   .post-grid { grid-template-columns: 150px minmax(0, 1fr); column-gap: 4.5rem; }
-  .post-grid > .prose, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .done-card { grid-column: 2; }
-  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 4; height: 78vh; }
+  .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .done-card { grid-column: 2; }
+  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 5; height: 78vh; }
   .rail .net { height: 78vh; width: auto; max-width: 150px; }
   /* The chapters sit beside the net, each at the height where it begins (set by reading.ts). */
   /* The dock: at rest the chapter numbers sit beside their nodes, with a dot beside the
@@ -95,7 +95,13 @@
 .source pre { margin: 0; font: 400 1rem/1.7 var(--mono); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 @media (min-width: 900px) { .source { padding: 1.75rem 2rem; } .source pre { font-size: 1.0625rem; } }
 
-.nref { font: 600 .75em/1 var(--mono); vertical-align: .45em; margin-left: .1em; color: var(--hue); text-decoration: none; box-shadow: none; }
+/* line-height 0: a raised number must not open the line it sits on. GFM wraps it in a <sup>,
+   which would raise and shrink it a second time. The ::after is the finger's target. */
+.prose sup { line-height: 0; }
+.prose sup:has(> .nref) { font-size: inherit; vertical-align: baseline; }
+.nref { position: relative; font: 600 .75em/0 var(--mono); vertical-align: .45em; margin-left: .1em; padding: 0 .1em; color: var(--hue); text-decoration: none; box-shadow: none; }
+.nref::after { content: ""; position: absolute; inset: -18px -12px; }
+@media (hover: hover) and (pointer: fine) { .nref::after { inset: -8px -4px; } }
 .prose .nref { color: var(--hue); box-shadow: none; text-decoration: none; }
 .note { font-family: var(--ui); font-size: 1rem; line-height: 1.5; color: var(--fg-2); margin: -.3em 0 1.4em; padding: .7rem .9rem; border-left: 3px solid var(--hue-ui); background: var(--panel); border-radius: 0 6px 6px 0; }
 .note p { margin: 0; }
@@ -123,14 +129,35 @@
    beside the date is the post's own hue (shared with the index for the title morph). */
 .hue-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: var(--hue-ui); margin-right: .5em; vertical-align: .05em; }
 
-/* Note threads. Phone: notes rest on one line until their marker is tapped. */
-@media (max-width: 1099px) {
-  .js .prose .note { cursor: pointer; }
-  .js .prose .note:not(.is-open) p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
-.note { transition: background-color var(--dur-draw) var(--ease); }
-.note.is-flash { background: var(--hue-band); }
-.nref[aria-expanded] { padding: .15em .2em; margin: -.15em -.05em; }
+/* Notes below 1100px: a tap on the number opens its note at the bottom (note-panel.ts).
+   Nothing sits between the paragraphs. Without JS the notes stay there, open. */
+@media (max-width: 1099px) { .js .prose .note { display: none; } }
+.prose .nref.is-active { color: var(--bg); background: var(--hue); border-radius: 3px; box-shadow: 0 0 0 .15em var(--hue); line-height: 1; }
+.nota-panel { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: 16px 16px 0 0; padding: 0 16px calc(1.25rem + env(safe-area-inset-bottom)); animation: panel-in var(--dur-draw) var(--ease); }
+.nota-panel[hidden] { display: none; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(24px); } }
+.nota-head { position: sticky; top: 0; display: flex; align-items: center; gap: .5rem; padding: .75rem 0; background: var(--bg); }
+.nota-n { margin: 0 auto 0 0; font: 600 .9375rem/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.nota-n:focus { outline: none; }
+.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; }
+.nota-head .nota-step { padding: 0; font-size: 1.4rem; }
+.nota-head button[aria-disabled="true"] { color: var(--fg-2); opacity: .5; cursor: default; }
+.nota-body { font: 400 1.0625rem/1.55 var(--ui); color: var(--fg-read); max-width: var(--measure); overflow-wrap: anywhere; }
+.nota-body p, .refs li p { margin: 0; }
+.nota-body p + p, .refs li p + p { margin-top: .6rem; }
+.nota-body a, .refs li p a { color: var(--hue); text-underline-offset: .2em; }
+/* From a small tablet up the panel is a card, not a full-width band. */
+@media (min-width: 640px) { .nota-panel { left: 50%; right: auto; width: 36rem; margin-left: -18rem; padding-inline: 1.25rem; border-inline: 1px solid var(--rule); } }
+/* Every note, after the last line. */
+.refs { max-width: var(--measure); margin-top: 1rem; border-block: 1px solid var(--rule); font: 400 1rem/1.5 var(--ui); color: var(--fg-2); }
+.refs[hidden] { display: none; }
+.refs summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .9375rem; color: var(--fg); cursor: pointer; list-style: none; }
+.refs summary::-webkit-details-marker { display: none; }
+.refs summary::after { content: "+"; margin-left: auto; color: var(--fg-2); font-weight: 500; }
+.refs[open] summary::after { content: "−"; }
+.refs ol { list-style: none; margin: 0 0 1rem; padding: 0; }
+.refs li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding: .35rem 0; overflow-wrap: anywhere; }
+.refs .n { justify-self: start; min-width: 2.25rem; font: 600 .875rem/1.7 var(--mono); color: var(--hue); text-underline-offset: .2em; }
 /* Desktop: one wire from the marker to its margin note, drawn in 200ms. */
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; opacity: 0; }
 .thread.on { opacity: 1; }

@@ -67,15 +67,100 @@ it('removes the thread svg it appended when disposed', () => {
   expect(grid.querySelector('svg.thread')).toBeNull();
 });
 
+const panel = () => document.querySelector<HTMLElement>('.nota-panel')!;
+const click = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+it('opens a note in the bottom panel, and gives focus back to its number', () => {
+  stubEnv();
+  const { article, marker } = build();
+  const dispose = mountThreads(article);
+  expect(panel().hidden).toBe(true);
+
+  click(marker);
+  expect(panel().hidden).toBe(false);
+  expect(panel().querySelector('.nota-n')!.textContent).toBe('Nota 1 de 1');
+  expect(panel().querySelector('.nota-body')!.textContent!.trim()).toBe('La nota.');
+  expect(marker.getAttribute('aria-expanded')).toBe('true');
+  expect(document.activeElement).toBe(panel().querySelector('.nota-n'));
+
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  expect(panel().hidden).toBe(true);
+  expect(marker.hasAttribute('aria-expanded')).toBe(false);
+  expect(document.activeElement).toBe(marker);
+  dispose();
+});
+
+it('walks the notes from the panel and stops at the ends', () => {
+  stubEnv();
+  const { article } = buildTwoNotes();
+  const dispose = mountThreads(article);
+  const [first, second] = [...article.querySelectorAll('.nref')];
+  const [prev, next] = [...panel().querySelectorAll('.nota-step')];
+
+  click(first!);
+  click(prev!);
+  expect(panel().querySelector('.nota-n')!.textContent).toBe('Nota 1 de 2');
+  click(next!);
+  expect(panel().querySelector('.nota-n')!.textContent).toBe('Nota 2 de 2');
+  expect(panel().querySelector('.nota-body')!.textContent!.trim()).toBe('La segunda nota.');
+  expect(first!.classList.contains('is-active')).toBe(false);
+  expect(second!.classList.contains('is-active')).toBe(true);
+  expect(next!.getAttribute('aria-disabled')).toBe('true');
+  dispose();
+});
+
+it('closes on a tap outside, and on a second tap on the number', () => {
+  stubEnv();
+  const { article, marker } = build();
+  const dispose = mountThreads(article);
+  click(marker);
+  click(article.querySelector('.prose p')!);
+  expect(panel().hidden).toBe(true);
+  click(marker);
+  click(marker);
+  expect(panel().hidden).toBe(true);
+  dispose();
+});
+
+it('leaves the panel shut where the notes are in the margin', () => {
+  stubEnv(true);
+  const { article, marker, note } = build();
+  Object.defineProperty(SVGElement.prototype, 'getTotalLength', { configurable: true, value: () => 10 });
+  const dispose = mountThreads(article);
+  click(marker);
+  expect(panel().hidden).toBe(true);
+  expect(note.classList.contains('is-lit')).toBe(true);
+  dispose();
+});
+
+it('lists every note after the text, each number leading back to its place', () => {
+  stubEnv();
+  document.body.innerHTML = `
+    <article class="post"><div class="post-grid"><div class="prose">
+      <p>Uno<a class="nref" href="#nota-1" id="ref-a">1</a> y dos<a class="nref" href="#nota-2" id="ref-b">2</a>, y otra vez<a class="nref" href="#nota-1" id="ref-c">1</a>.</p>
+      <aside class="note"><p id="nota-1"><span class="n">1</span> Primera.</p><p>Sigue.</p><p id="nota-2"><span class="n">2</span> Segunda.</p></aside>
+    </div></div></article>`;
+  const dispose = mountThreads(document.querySelector<HTMLElement>('.post')!);
+  const list = document.querySelector<HTMLDetailsElement>('.prose + .refs')!;
+
+  expect(list.open).toBe(false);
+  expect(list.querySelector('summary')!.textContent).toBe('Notas (2)');
+  expect([...list.querySelectorAll('li')].map((li) => [...li.querySelectorAll('p')].map((p) => p.textContent!.trim())))
+    .toEqual([['Primera.', 'Sigue.'], ['Segunda.']]);
+  expect([...list.querySelectorAll('a.n')].map((a) => a.getAttribute('href'))).toEqual(['#ref-a', '#ref-b']);
+  expect(document.querySelectorAll('[id="nota-1"]')).toHaveLength(1);
+
+  dispose();
+  expect(document.querySelector('.refs, .nota-panel')).toBeNull();
+});
+
 it('stops opening notes from their marker once disposed', () => {
   stubEnv();
-  const { article, marker, note } = build();
-
-  const dispose = mountThreads(article);
-  dispose();
-  marker.dispatchEvent(new Event('click', { bubbles: true, cancelable: true }));
-
-  expect(note.classList.contains('is-open')).toBe(false);
+  const { article, marker } = build();
+  mountThreads(article)();
+  click(marker);
+  expect(document.querySelector('.nota-panel')).toBeNull();
+  expect(marker.hasAttribute('aria-expanded')).toBe(false);
 });
 
 it('reads its markers from the root it is given', () => {

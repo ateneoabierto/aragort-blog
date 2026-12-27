@@ -293,7 +293,9 @@ decoration that means nothing.
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
   the current one in the hue with a dot beside its node; hovering or focusing the rail opens
   a dock: each number grows into a pill with its title, the ones near the pointer magnified. From 1100px, footnotes
-  move into a 14rem margin column. The Markdown view has "Copiar" beside the file link.
+  move into a 14rem margin column; below that a tap on the number opens the note at the
+  bottom. A note number never opens the line it sits on. After the text, a closed "Notas (n)"
+  lists them all. The Markdown view has "Copiar" beside the file link.
   **The text starts on the first screen:** above it stand only the date and minutes, the
   title, "Capítulos" (phone) and "Las tres ideas". "Ver en Markdown" and the last edition,
   said in words, come after the last line.
