@@ -2,15 +2,16 @@
 /* The net, after Gego's Reticulárea. Geometry is frozen in src/assets/net/geometry.ts. */
 import { nets, type NetName } from '../assets/net/geometry';
 import { flagNodes } from '../lib/flag';
+import { mesh, nodeRadius, wireWidth } from '../lib/net3d';
 
 interface Props {
   name: NetName;
   class?: string;
   /** Light nodes in reading order (the post rail). */
   progress?: boolean;
-  /** Answers the cursor and taps (netlive.ts): hero and portrait. */
+  /** The net as an object: it has depth, hangs, and answers (net3d.ts, netlive.ts). */
   respond?: boolean;
-  /** Nodes that never drift (the exit node the index wire hangs from). */
+  /** Nodes that never move (the exit node the index wire hangs from). */
   pin?: number[];
   /** The static site logo: the same connected flag path used on the OG card. */
   logo?: boolean;
@@ -29,6 +30,9 @@ interface Props {
 const { name, class: className, progress = false, respond = false, pin, flag = false, dim = false, logo = false } = Astro.props;
 const g = nets[name];
 const lit = new Set<number>(g.lit);
+// Its depth is there from the first paint: near wires are drawn thicker.
+const body = respond ? mesh(g) : undefined;
+const z = (i: number) => body!.rest[i]![2];
 // Which third of the net a y falls in. A wire takes the band of its midpoint, so a wire
 // that crosses a boundary picks one side rather than splitting.
 const bandOf = (y: number) => Math.min(2, Math.floor((y / g.h) * 3));
@@ -54,7 +58,7 @@ if (flag) {
   class:list={['net', className]}
   viewBox={`0 0 ${g.w} ${g.h}`}
   data-progress={progress ? '' : undefined}
-  data-respond={respond ? '' : undefined}
+  data-respond={respond ? g.r : undefined}
   data-logo={logo ? '' : undefined}
   data-flag={flag ? '' : undefined}
   data-dim={dim ? '' : undefined}
@@ -68,6 +72,7 @@ if (flag) {
       <line
         x1={g.nodes[a]![0]} y1={g.nodes[a]![1]} x2={g.nodes[b]![0]} y2={g.nodes[b]![1]}
         data-a={a} data-b={b}
+        stroke-width={body && wireWidth(body, (z(a) + z(b)) / 2).toFixed(1)}
         data-band={band((g.nodes[a]![1] + g.nodes[b]![1]) / 2)}
         data-logo-hue={hue}
         style={hue ? `--logo-hue: var(--hl-${hue})` : undefined}
@@ -79,7 +84,7 @@ if (flag) {
     const hue = logo ? flagNodes.get(i) : undefined;
     return (
       <circle
-        cx={x} cy={y} r={g.r}
+        cx={x} cy={y} r={body ? nodeRadius(body, g.r, z(i)).toFixed(1) : g.r}
         data-o={i}
         data-band={band(y)}
         data-star={stars.has(i) ? '' : undefined}

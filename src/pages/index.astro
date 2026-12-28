@@ -4,7 +4,7 @@ import Net from '../components/Net.astro';
 import { getPosts } from '../lib/collection';
 import { formatDateEs } from '../lib/posts';
 import { nets } from '../assets/net/geometry';
-import { exitNode, exitPath, regionsFor } from '../lib/netpath';
+import { exitNode, exitPath, regionOf, routeTable } from '../lib/netpath';
 import Signature from '../components/Signature.astro';
 import { LEDE } from '../lib/site';
 import { hasSearch } from '../lib/search';
@@ -16,7 +16,8 @@ const searchEnabled = hasSearch(posts.length);
 const exit = exitPath(nets.hero).join(',');
 // Oldest first, so a new post never takes an older post's section of the net.
 const oldest = [...posts].reverse();
-const regions = new Map(regionsFor(nets.hero, oldest.map((p) => p.slug)).map((r, i) => [oldest[i]!.slug, r.join(',')]));
+const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
+  .map(({ route, own }, i) => [oldest[i]!.slug, { own, region: regionOf(nets.hero, route, own).join(',') }]));
 ---
 <Base title="David Aragort" description={LEDE} current="escritos" ogImage="/og/index.png" ogAlt={`David Aragort: ${LEDE}`}>
   <div class="index wrap" data-netnav-root data-search={searchEnabled ? '' : undefined}>
@@ -36,7 +37,7 @@ const regions = new Map(regionsFor(nets.hero, oldest.map((p) => p.slug)).map((r,
       <>
         <ol class="entries" data-thread>
           {posts.map((p) => (
-              <li class:list={['entry', 'feature', { draft: p.draft }]} data-hue={p.hue} data-region={regions.get(p.slug)}>
+              <li class:list={['entry', 'feature', { draft: p.draft }]} data-hue={p.hue} data-region={regions.get(p.slug)!.region} data-own={regions.get(p.slug)!.own}>
                 <p class="d"><span class="node" aria-hidden="true"><span class="hue-dot" style={`view-transition-name: dot-${p.slug}`}></span></span><time datetime={p.date}>{formatDateEs(p.date)}</time></p>
                 <div class="lhs">
                   <a class="t" href={`/escritos/${p.slug}/`}>{p.title}</a>

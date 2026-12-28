@@ -18,6 +18,8 @@
 /* Under the title the net recedes: lines and rings at low strength. */
 .net-wrap { --net-alpha: .26; }
 .net-wrap .net circle { stroke-opacity: .5; }
+/* On paper the bands are drawn near full strength (global.css); not where they run behind the lede. */
+@media (max-width: 899px) { .net-wrap .net[data-flag] line[data-band]:not(.path) { stroke-opacity: .36; } }
 
 /* Buscar: one box between the hero and the list, built by filter.ts so it is never there
    without JS to drive it. It sits hard against the right edge, out of the way of the wire

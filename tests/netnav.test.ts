@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
+import * as netlive from '../src/scripts/netlive';
 import { ease, mountNetNav } from '../src/scripts/netnav';
 
 const rect = (x: number, y: number, w: number, h: number) =>
@@ -8,8 +9,8 @@ const box = (e: Element, x: number, y: number, w: number, h: number) =>
   Object.defineProperty(e, 'getBoundingClientRect', { configurable: true, value: () => rect(x, y, w, h) });
 
 /** Hero net: circle 0 is the exit; entries' regions are nodes 1, 2, 3 (each wired to 0). */
-function build({ scroll = 0, height = 3000, stop = false, vh = 800, arrive = false, reduce = false, frames = undefined as FrameRequestCallback[] | undefined } = {}) {
-  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: reduce, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+function build({ scroll = 0, height = 3000, stop = false, vh = 800, arrive = false, reduce = false, hover = false, frames = undefined as FrameRequestCallback[] | undefined } = {}) {
+  vi.stubGlobal('matchMedia', vi.fn((q: string) => ({ matches: q.includes('hover') ? hover : reduce, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
   // Frames run at once, unless the test queues them to drive them by hand.
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { if (frames) frames.push(cb); else cb(0); return 0; });
   vi.stubGlobal('innerHeight', vh); // default: reading line at 520 + scrollY
@@ -199,4 +200,26 @@ it('cleans up on dispose', () => {
   const { dispose } = build();
   dispose();
   expect(document.querySelector('svg.wire')).toBeNull();
+});
+
+it('turns the net toward the text under the cursor, and lets go when it leaves the list', () => {
+  const spy = vi.spyOn(netlive, 'face');
+  const { entries } = build({ hover: true });
+  entries.forEach((e, i) => { e.dataset.own = String(i + 1); });
+  expect(spy).not.toHaveBeenCalled(); // at rest it hangs straight
+  const mouse = (type: string) => Object.assign(new Event(type), { pointerType: 'mouse' });
+  entries[1]!.dispatchEvent(mouse('pointerenter'));
+  expect(spy).toHaveBeenLastCalledWith(document.querySelector('[data-netnav] svg'), 2);
+  document.querySelector('[data-thread]')!.dispatchEvent(mouse('pointerleave'));
+  expect(spy).toHaveBeenLastCalledWith(document.querySelector('[data-netnav] svg'), null);
+  spy.mockRestore();
+});
+
+it('without hover, turns it toward each text as it is reached', () => {
+  const spy = vi.spyOn(netlive, 'face');
+  const { entries, scrollTo } = build();
+  entries.forEach((e, i) => { e.dataset.own = String(i + 1); });
+  scrollTo(200);
+  expect(spy).toHaveBeenLastCalledWith(document.querySelector('[data-netnav] svg'), 2);
+  spy.mockRestore();
 });

@@ -188,8 +188,9 @@ a { color: inherit; }
 .who a { color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
 .who a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--hue); }
 .net { display: block; overflow: visible; }
-.net line { stroke: var(--net); stroke-opacity: var(--net-alpha); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net line { stroke: var(--net); stroke-opacity: var(--net-alpha); vector-effect: non-scaling-stroke; }
 .net circle { fill: var(--bg); stroke: var(--net); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net:not([data-respond]) line { stroke-width: 1; } /* the ones with depth carry each wire's own width (net3d.ts) */
 
 /* The flag on every net, from the 48px mark to the hero: three bands by height, amarillo
    over azul over rojo. At rest the band holds its colour back (--hr-*); anything lit --
@@ -212,15 +213,15 @@ a { color: inherit; }
    solid points among hollow rings is the same reading; a white core would be nothing. */
 .net[data-flag] circle[data-star] { fill: var(--star); }
 
-.net :is(line, circle).on, .net :is(line, circle).path, .net :is(line, circle).glow { stroke: var(--hue-ui); stroke-opacity: 1; }
-.net circle:is(.on, .path, .glow) { fill: var(--hue-ui); }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="0"] { stroke: var(--hl-amarillo); stroke-opacity: 1; }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="1"] { stroke: var(--hl-azul); stroke-opacity: 1; }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="2"] { stroke: var(--hl-rojo); stroke-opacity: 1; }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="0"] { fill: var(--hl-amarillo); }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="1"] { fill: var(--hl-azul); }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="2"] { fill: var(--hl-rojo); }
-.net[data-flag] circle[data-star]:is(.on, .path, .glow) { fill: var(--star); }
+.net :is(line, circle).on, .net :is(line, circle).path { stroke: var(--hue-ui); stroke-opacity: 1; }
+.net circle:is(.on, .path) { fill: var(--hue-ui); }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="0"] { stroke: var(--hl-amarillo); stroke-opacity: 1; }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="1"] { stroke: var(--hl-azul); stroke-opacity: 1; }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="2"] { stroke: var(--hl-rojo); stroke-opacity: 1; }
+.net[data-flag] circle:is(.on, .path)[data-band="0"] { fill: var(--hl-amarillo); }
+.net[data-flag] circle:is(.on, .path)[data-band="1"] { fill: var(--hl-azul); }
+.net[data-flag] circle:is(.on, .path)[data-band="2"] { fill: var(--hl-rojo); }
+.net[data-flag] circle[data-star]:is(.on, .path) { fill: var(--star); }
 
 /* The small mark is the static logo, not a reading gauge: its path keeps the flag's
    three colours, and the rest stays in the same neutral net as every other drawing. */
@@ -228,12 +229,6 @@ a { color: inherit; }
 .net[data-logo] circle:not([data-logo-hue]) { fill: var(--bg); stroke: var(--fg); stroke-opacity: var(--net-alpha); }
 .net[data-logo] :is(line, circle)[data-logo-hue] { stroke: var(--logo-hue); stroke-opacity: 1; }
 .net[data-logo] circle[data-logo-hue] { fill: var(--logo-hue); }
-
-.net.live line, .net.live circle { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
-/* The net answers (netlive.ts): a node glows in its band and fades over 600ms. */
-.net .glow { transition-duration: 80ms; }
-.net[data-respond] line, .net[data-respond] circle { transition: stroke 600ms ease, fill 600ms ease, stroke-opacity 600ms ease; }
-.net[data-respond] .glow { transition-duration: 80ms; } /* in fast, out over 600ms */
 
 /* Moving between pages: cross-document View Transitions, CSS only.
    Titles and nets stay on their own pages instead of flying as scaled snapshots. The

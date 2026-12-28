@@ -35,7 +35,7 @@ const hello = 'Hola, me llamo David. Soy caraqueño. Desde 2019 trabajo en segur
           <h1>Sobre mí</h1>
           <p class="lede">{hello}</p>
         </div>
-        <!-- The exit node is pinned so the wire leaving it holds still while the net drifts. -->
+        <!-- The exit node is pinned so the wire leaving it holds still while the net moves. -->
         <div class="portrait-net" data-path={path.join(',')}><Net name="hero" respond flag pin={[exitNode(nets.hero)]} /></div>
       </header>
     )}
@@ -79,7 +79,7 @@ const hello = 'Hola, me llamo David. Soy caraqueño. Desde 2019 trabajo en segur
   .about { padding-top: 1.5rem; padding-bottom: 3rem; }
   /* The page's thread is the landing's track (track.css sizes it per breakpoint); the
      panel is a column wide at every width, so it keeps the phone's sizes. */
-  .about.compact { --track-w: 4px; --station-d: 14px; }
+  .about.compact { --station-d: 14px; }
   /* In the drawer the title is a heading, not the page's own name. */
   .about.compact { padding-top: .25rem; }
   .about.compact h1 { font-size: clamp(2.4rem, 9vw, 3.4rem); }
@@ -150,6 +150,7 @@ const hello = 'Hola, me llamo David. Soy caraqueño. Desde 2019 trabajo en segur
   .about-hero .portrait-net { position: absolute; z-index: 0; top: -.5rem; right: calc(-1 * var(--gutter) - 24vw); width: 96vw; margin: 0; pointer-events: none; --net-alpha: .26; }
   .about-hero .portrait-net :global(.net circle) { stroke-opacity: .5; }
   .about-hero .portrait-net :global(.net .path) { stroke-opacity: 1; }
+  @media (max-width: 899px) { .about-hero .portrait-net :global(.net[data-flag] line[data-band]:not(.path)) { stroke-opacity: .36; } }
 
   @media (min-width: 900px) {
     .about:not(.compact) { padding-top: 4rem; padding-bottom: 5rem; overflow-x: visible; }

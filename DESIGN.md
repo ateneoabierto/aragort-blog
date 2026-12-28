@@ -170,6 +170,19 @@ header mark, the landing hero, the Sobre mí portrait and the reading rail. Stru
 drawn as the net: the list of posts hangs on a thread from it, the About story is a thread
 of nodes, and reading lights it node by node.
 
+**Three roles.** The figure does three jobs, and each has its own behaviour, so nothing
+moves without saying something:
+
+1. **The net is an object** (landing, Sobre mí, 404). It is a folded sheet of wire, hung
+   from its top edge, with depth, weight and movement (`src/lib/net3d.ts`). Seen straight
+   on it is exactly the frozen drawing.
+2. **The thread is a path** (the list of posts, the stations, the wire from a footnote).
+   It is the net's own wire pulled taut: flat, 2px, and it only advances with the reader.
+3. **The mark is a signature** (header, footer, favicon, section breaks). Always still.
+
+A post's rail is the one in between: it keeps the net's shape, never moves, and is painted
+by reading.
+
 It refuses to be: a dashboard, a card grid, a newsletter template, or a site with
 decoration that means nothing.
 
@@ -257,7 +270,7 @@ decoration that means nothing.
   post on a phone: mark · title and time left · Sobre mí · Aa. The nav is one short pill
   now, so it stays while reading -- it is the only way to "Sobre mí" from a post.
 - **Landing, phone:** the net bleeds off the right edge behind the title; a 1px wire leaves
-  its exit node and tapers into the 4px track (6px from 900px) down the left gutter, drawn
+  its exit node and runs into the 2px track down the left gutter, drawn
   as a transit diagram: every segment horizontal, vertical or 45°, every bend one radius
   (16px; 24px from 900px), and no horizontal run shorter than four radii. Each date hangs from it on a 14px station (18px from 900px): a
   page-colour disc, neutral ring and persistent dot in the post's hue, centered on the date
@@ -361,8 +374,8 @@ passing behind type, not from shadows.
 ## Motion
 
 I use one curve and three durations: `--ease: cubic-bezier(.2, 0, 0, 1)`,
-`--dur-ui: 140ms`, `--dur-draw: 220ms`, and `--dur-page: 280ms`. The net is the one
-ambient exception (see the rule below). All of it is off under `prefers-reduced-motion`
+`--dur-ui: 140ms`, `--dur-draw: 220ms`, and `--dur-page: 280ms`. The net moves by its
+own weight (see the rule below). All of it is off under `prefers-reduced-motion`
 or Ajustes' "Reducir movimiento".
 
 - **Between pages:** cross-document View Transitions, CSS only. Titles and nets stay on
@@ -371,16 +384,17 @@ or Ajustes' "Reducir movimiento".
   display type never overlap. Only the hue dot travels, from the landing entry to the post.
   The nav's raised tab does not travel between pages -- it swaps at once. Same-origin pages are prerendered on hover or focus.
 - Each page's net stays on its own page.
-- **The net is alive:** every net drifts in 3D (each node has a depth; a few degrees of
-  turn, near nodes move more). Each node hangs on a spring, so every force moves it with
-  inertia: the cursor (or a finger on the net) pulls nearby nodes in like gravity; a
-  click or a tap sends a ring outward that springs back; on a phone, scrolling swings the
-  net against its motion and it settles. Posts get half amplitude and hold still while
-  scrolling. The node under the cursor glows in the ruling hue and fades (~600ms); the
-  first page of a session opens with one pulse of light from the net's lit node.
+- **The net hangs still, and every movement has a cause.** On arrival, one short sway that
+  settles in about two seconds. On a text (hover or focus on desktop, reaching it on a
+  phone), the net turns up to 16° so that text's part of it comes forward; a node near the
+  middle turns it less. Under the cursor it turns up to 7° and the wires give way, each
+  pulling the ones it is joined to, because wire bends at its joints and does not stretch.
+  On a phone a finger pushes it and scrolling passes over it (6°). Then it comes to rest
+  and the loop stops.
+- **Depth is thickness, light is meaning.** A near wire is drawn thicker (0.6 to 1.9px) and
+  a near node larger; brightness only ever says "this is the part of the text you are on".
 - **Landing:** moving down the page travels the rounded route by arc length. It leaves the
-  net as a 1px wire and tapers through the connector into the 4px gutter track (6px from
-  900px), which rests in `--net` at `--track-alpha`. Its fill is one `--fg` colour in every
+  net as a 1px wire and settles at 2px down the gutter, which rests in `--net` at `--track-alpha`. Its fill is one `--fg` colour in every
   theme and holds at the furthest point reached; it runs through every visible station and
   stops at the center of the "quién escribe" station, never past it. A horizontal bar,
   twice the station diameter and beneath that disc, is the terminus: it rests with the
@@ -393,7 +407,7 @@ or Ajustes' "Reducir movimiento".
   The reading line (65% of the viewport, as on a post) moves the fill; it has no separate
   marker. At rest the fill never stops short of the first station, so it never hangs
   halfway between the net and the list. On the first landing of a session it **arrives**:
-  350ms in, alongside the net's first-page pulse, it draws from the exit to that station
+  350ms in, while the net sways, it draws from the exit to that station
   over 600ms on `--ease`, and the station passes as usual. Later visits open already
   there; reduced motion skips the draw. On desktop, hovering or focusing an entry
   previews the trail in `--fg` (the look
@@ -424,7 +438,8 @@ or Ajustes' "Reducir movimiento".
 2. **Colour without meaning on Sobre mí:** it is one hue plus neutrals (`sobre-mi.astro`).
 3. **Small landscape broke the landing:** a short-landscape composition keeps the net in
    its column, above the thread (`index.css`).
-4. **The net only came alive on hover:** it drifts and answers everyone (`netlive.ts`).
+4. **The net only came alive on hover:** it answered everyone, by drifting. Since December
+   it hangs still and answers with a reason (Three roles, above).
 5. **The landing felt empty with one post:** it features the latest post under three
    (`index.astro`).
 6. **The phone header was loaded while reading:** the nav was two items competing with the
@@ -432,16 +447,14 @@ or Ajustes' "Reducir movimiento".
 
 ## Motion (rule)
 
-Ambient motion is allowed for the net only, for impact. It is bounded:
+There is no ambient motion. Only the net moves for its own sake, and only when something
+moves it:
 
-1. **Reduced motion stops everything:** the OS setting or Ajustes' "Reducir movimiento".
-   This is the WCAG 2.2.2 pause mechanism.
-2. **One shared loop per page, capped at 30fps.** It stops when the tab is hidden. The
-   sticky header mark drifts too, so it runs while the page is visible (measured: 2.6%
-   scripting at 4× CPU throttling). No library.
-3. **Bounded amplitude:** drift 2.5°, cursor tilt 1°; gravity up to 20px within 160px of
-   the pointer; a ring kick of 9px within 280px; nothing strays more than 30px from its
-   drifting place. Those figures are for the hero; smaller nets get them in proportion to
-   their width (the 42px mark moves under 2px). Wires never enter the text halo.
+1. **Reduced motion stops everything:** the OS setting or Ajustes' "Reducir movimiento"
+   leaves the drawing itself, with its depth.
+2. **One shared loop per page, capped at 30fps, and none at rest.** It runs until the net
+   settles. Nothing runs on a post. No library.
+3. **Bounded amplitude:** 16° toward a text, 7° under the cursor, 6° when scrolling past.
+   The held nodes (the top edge, the one the thread leaves from) never move.
 4. Everything else stays functional: 120–360ms, no loops. The one exception is the
    landing's arrival (600ms, once per session, see Landing above).
