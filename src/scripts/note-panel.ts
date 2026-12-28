@@ -53,7 +53,7 @@ export function noteList(notes: Note[]): HTMLElement {
     li.append(back, body);
     ol.append(li);
   }
-  list.append(el('summary', '', `Notas (${notes.length})`), ol);
+  list.append(el('summary', 'sec-k', `Notas (${notes.length})`), ol);
   return list;
 }
 

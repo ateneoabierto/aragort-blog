@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 
 const page = readFileSync('src/pages/escritos/[slug].astro', 'utf8');
 const head = page.slice(page.indexOf('<header class="post-head">'), page.indexOf('</header>'));
-const end = page.slice(page.indexOf('<footer class="post-end">'), page.indexOf('</footer>'));
+const end = page.slice(page.indexOf('<section class="post-end'), page.indexOf('<section class="voz"'));
 
 it('keeps the version and the Markdown view out of the way of the first line', () => {
   expect(head).toContain('<h1>');
@@ -25,4 +25,12 @@ it('puts Escuchar and Capítulos in one row under the title, with its player on 
   expect(head.indexOf('<h1>')).toBeLessThan(head.indexOf('<div class="acts">'));
   expect(acts).toMatch(/data-escuchar[\s\S]*<details class="toc"/);
   expect(page).toContain('<section class="voz" data-voz');
+});
+
+it('closes with one labelled section per thing', () => {
+  const labels = [...end.matchAll(/<h2 class="sec-k" id="([\w-]+)">([^<]+)</g)];
+  expect(labels.map((m) => m[2])).toEqual(['Este texto', 'Sigue leyendo']);
+  for (const [, id] of labels) expect(end).toContain(`aria-labelledby="${id}"`);
+  // Writing to David belongs with who he is, not with what to read next.
+  expect(end).toMatch(/<Signature>[\s\S]*mailto:[\s\S]*<\/Signature>/);
 });

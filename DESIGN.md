@@ -335,7 +335,13 @@ decoration that means nothing.
   then the sentence and the way through to "Sobre mí". No mark on either page: the header
   and footer carry it. On posts it sits flush with the text column; on the landing it
   lines up with the post titles and carries the thread's terminal station on its rule.
-- **Footer:** the mark, "David Aragort" and three icon links, all on one centre line (the
+- **The end of a post:** one section per thing, and each says what it is. "Notas", "Este
+  texto" (Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
+  share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
+  item goes in the section it belongs to or gets its own. Only "Sigue leyendo" speaks up,
+  with the next title at title size.
+- **Footer:** set apart by a rule the width of the page, because it belongs to the site and
+  not to the text. The mark, "David Aragort" and three icon links, all on one centre line (the
   mark sits in a box the height of an icon link and pinned to the top of the row) —
   GitHub (the source of this site), CC BY-SA (the licence, as the three canonical glyphs)
   and RSS. The icons are

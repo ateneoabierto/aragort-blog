@@ -16,7 +16,7 @@
   .post-head .listen { min-height: 36px; padding: 0 .9rem; }
   .post-head h1 { max-width: 15ch; } /* a long title in four lines, not five */
   .post-grid { grid-template-columns: 150px minmax(0, 1fr); column-gap: 4.5rem; }
-  .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .done-card { grid-column: 2; }
+  .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .onward { grid-column: 2; }
   .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 5; height: 78vh; }
   .rail .net { height: 78vh; width: auto; max-width: 150px; }
   /* The chapters sit beside the net, each at the height where it begins (set by reading.ts). */
@@ -69,13 +69,21 @@
 .prose em { font-style: var(--em-style); font-weight: var(--em-weight); }
 
 
-/* E's layer: version line, view switch, Markdown source, margin notes. */
-/* After the last line: the source of the text and when it last changed. */
-.post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-top: 1rem; font: 400 .9375rem/1.5 var(--ui); color: var(--fg-2); }
-.post-end p { margin: 0; }
-.post-end a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
-.post-end a:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
-.post-end a[hidden] { display: none; }
+/* After the last line, the closing sections. They share the frame of "Quién escribe" (a rule,
+   a mono label, the same width and air), so the label is what tells them apart. */
+.end-sec, .refs { max-width: 44rem; margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); font: 400 1rem/1.5 var(--ui); color: var(--fg-2); }
+.end-sec p { margin: 0; }
+.end-sec a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.end-sec a:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
+.end-sec a[hidden] { display: none; }
+.post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: .9375rem; }
+.post-end .sec-k { flex: 0 0 100%; margin-bottom: .25rem; }
+/* The one invitation among them: the next title, in the size of a title. */
+.end-sec .next a { display: inline; font: var(--display-weight) clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)/1.05 var(--display); letter-spacing: var(--title-tracking); color: var(--fg); text-decoration: none; }
+.end-sec .next a:hover { text-decoration: underline 2px var(--hue); }
+.end-sec .next + p { margin-top: .75rem; }
+.onward.pending { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.onward.pending.show { opacity: 1; transform: none; }
 .view { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; margin-top: 2rem; background: var(--panel); }
 .view { display: none; }
 .js .view { display: inline-flex; }
@@ -169,13 +177,13 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 /* From a small tablet up the panel is a card, not a full-width band. */
 @media (min-width: 640px) { .nota-panel { left: 50%; right: auto; width: 36rem; margin-left: -18rem; padding-inline: 1.25rem; border-inline: 1px solid var(--rule); } }
 /* Every note, after the last line. */
-.refs { max-width: var(--measure); margin-top: 1rem; border-block: 1px solid var(--rule); font: 400 1rem/1.5 var(--ui); color: var(--fg-2); }
 .refs[hidden] { display: none; }
-.refs summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .9375rem; color: var(--fg); cursor: pointer; list-style: none; }
+.refs summary { display: flex; align-items: center; min-height: 44px; margin: -1rem 0; cursor: pointer; list-style: none; }
+.refs summary:hover { color: var(--fg); }
 .refs summary::-webkit-details-marker { display: none; }
-.refs summary::after { content: "+"; margin-left: auto; color: var(--fg-2); font-weight: 500; }
+.refs summary::after { content: "+"; margin-left: auto; font: 500 1.125rem/1 var(--ui); }
 .refs[open] summary::after { content: "−"; }
-.refs ol { list-style: none; margin: 0 0 1rem; padding: 0; }
+.refs ol { list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .refs li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding: .35rem 0; overflow-wrap: anywhere; }
 .refs .n { justify-self: start; min-width: 2.25rem; font: 600 .875rem/1.7 var(--mono); color: var(--hue); text-underline-offset: .2em; }
 /* Desktop: one wire from the marker to its margin note, drawn in 200ms. */
@@ -197,23 +205,9 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 .net .p { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
 
 
-/* End card: quiet, after the signature. Visible without JS; fades in at the end with it. */
-.done-card { margin: 2.5rem 0 0; padding: 1.1rem 1.2rem; border: 1px solid var(--rule); border-left: 3px solid var(--hue-ui); border-radius: 0 10px 10px 0; background: var(--panel); font: 400 1rem/1.5 var(--ui); max-width: 36rem; }
-.done-card p { margin: 0; }
-.done-card p + p { margin-top: .6rem; }
-.dc-label { display: block; font-size: .8125rem; color: var(--fg-2); }
-.dc-next a { font: var(--title-weight) 1.4rem/1.1 var(--display); letter-spacing: var(--title-tracking); color: var(--fg); text-decoration: none; }
-.dc-next a:hover { text-decoration: underline; text-decoration-color: var(--hue); }
-.dc-mail a { font-weight: 600; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
-.dc-mail span { color: var(--fg-2); margin-left: .35rem; }
-.done-card.pending { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
-.done-card.pending.show { opacity: 1; transform: none; }
-
 /* Paths back to the landing. */
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .5rem; font: 500 .9375rem/1 var(--ui); color: var(--fg-2); text-decoration: none; }
 .back:hover { color: var(--fg); }
-.dc-all a { font-weight: 500; color: var(--fg-2); text-underline-offset: .2em; }
-.dc-all a:hover { color: var(--fg); }
 
 /* Conventions that make a post easy to follow (all plain Markdown / GFM). */
 /* "Las tres ideas": the frontmatter `resumen`, under the title. */
