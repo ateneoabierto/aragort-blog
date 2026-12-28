@@ -276,8 +276,9 @@ decoration that means nothing.
   page-colour disc, neutral ring and persistent dot in the post's hue, centered on the date
   line. The static rail and stations remain without JS. The first station is
   "Quién escribe": the name and one sentence, with the way to "Sobre mí", so a first visit
-  knows who is speaking before the first title. Its centre is the site's amarillo, not a post
-  hue. The track ends at the last visible post's station, over a horizontal terminal bar that
+  knows who is speaking before the first title. It is an open ring in `--fg`, and its link is
+  `--fg` too: down the thread the hues are the posts', so amarillo, azul, rojo starts at the
+  first post. The track ends at the last visible post's station, over a horizontal terminal bar that
   shows on either side of the ring; it rests in the low-alpha net colour and turns to full
   `--fg` when reached.
 - **Buscar:** only when there are at least eight published posts, one box sits between the
