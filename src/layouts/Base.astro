@@ -21,15 +21,18 @@ interface Props {
   /** Render the reading chrome before a minute count exists (the reader route). */
   progress?: boolean;
   noindex?: boolean;
+  lang?: string;
+  /** A page of its own, without the site's header, footer and panels (the business card). */
+  bare?: boolean;
   /** On a post: its title, for the header while reading. */
   postTitle?: string;
 }
-const { title, description = 'Escritos de David Aragort.', current, ogImage, ogAlt, type = 'website', hue, minutes, postTitle, progress, noindex } = Astro.props;
+const { title, description = 'Escritos de David Aragort.', current, ogImage, ogAlt, type = 'website', hue, minutes, postTitle, progress, noindex, lang = 'es', bare = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort`;
 ---
 <!doctype html>
-<html lang="es" data-hue={hue}>
+<html lang={lang} data-hue={hue}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,15 +72,15 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   <slot name="head" />
 </head>
 <body>
-  <a class="skip" href="#contenido">Saltar al contenido</a>
-  <Header current={current} minutes={minutes} postTitle={postTitle} progress={progress} />
+  {!bare && <a class="skip" href="#contenido">Saltar al contenido</a>}
+  {!bare && <Header current={current} minutes={minutes} postTitle={postTitle} progress={progress} />}
   <main id="contenido">
     <slot />
   </main>
-  <Footer />
+  {!bare && <Footer />}
   <!-- Not on "Sobre mí" itself: there the content is the page. -->
-  {current !== 'sobre-mi' && <AboutDrawer />}
-  <button type="button" class="to-top" data-to-top aria-label="Volver arriba" hidden><span aria-hidden="true">↑</span></button>
+  {!bare && current !== 'sobre-mi' && <AboutDrawer />}
+  {!bare && <button type="button" class="to-top" data-to-top aria-label="Volver arriba" hidden><span aria-hidden="true">↑</span></button>}
   <script>
     import { initToTop } from '../scripts/totop';
     import { initNetLive } from '../scripts/netlive';

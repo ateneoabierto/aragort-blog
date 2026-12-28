@@ -68,6 +68,12 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 | rojo | `#b23a35` 5.47 / 5.01 | `#e0705e` 6.65 / 5.98 | `#a83731` 5.39 / 4.83 | `#e89a90` 9.46 / 8.3 |
 
 
+## The business card
+
+`/card/` (English) and `/tarjeta/` (Spanish) are the card a QR points to at events: their own page, without the site's header and footer, and not indexed. A tap turns the card over to show its QR. `src/lib/card.ts` is the one source for both pages and for the vCard each hands out; the QR codes are frozen in `src/assets/qr.ts` (`node scripts/generate-qr.mjs` after changing an address, needs `qrencode`).
+
+**The address is kept from harvesters.** The page spells it (`ateneo[at]aragort[dot]com`), the source holds it in two pieces, and a tap puts it together, opens the mail app and writes it out. Only the `.vcf` files carry it whole, since a saved contact needs it, and no page links them: the button builds the path.
+
 ## Reading settings, motion and the preview
 
 **Ajustes** (the "Aa Ajustes" button in the header) is a bottom sheet on phones, never taller than 58% of the screen so the text shows each change as it is made, and a popover on desktop. It offers:

@@ -35,7 +35,7 @@
 	@markdown path *.md
 	header @markdown Content-Type "text/markdown; charset=utf-8"
 
-	# The /card contact file: text/vcard is what opens the phone's contact importer.
+	# The business card's contact files: text/vcard is what opens the phone's contact importer.
 	@vcard path *.vcf
 	header @vcard Content-Type "text/vcard; charset=utf-8"
 

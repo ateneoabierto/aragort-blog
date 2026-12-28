@@ -331,6 +331,10 @@ decoration that means nothing.
   the stations, not the line: amarillo at the top, rojo at the contacts, azul between.
   Every paragraph is a station set in the story's type, the credentials included: a
   sentence of names gets no size, colour or rule of its own.
+- **Tarjeta (`/card`, `/tarjeta`):** a card in the hand, and nothing else of the site around
+  it. The front is the net and the name; a tap turns it over (`--dur-page`) to its QR,
+  always black on white with its quiet zone. Under it one solid action, then four equal ways
+  to reach him. It all fits one phone screen.
 - **Nav:** one item. A single segment -- a pill on
   a panel that raises while "Sobre mí" is open or is the page you are on, with no
   transition: it swaps at once. "Escritos" is gone from
