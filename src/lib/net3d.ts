@@ -17,12 +17,16 @@ export interface Mesh {
   edges: readonly (readonly [number, number])[];
   /** Wire lengths: wire bends at its joints, it does not stretch. */
   length: number[];
+  /** Which stroke of the shadow each wire falls in, by how far it hangs from the wall. */
+  layer: number[];
   /** What holds it: the top edge, and any node asked for (the one the thread leaves from). */
   held: Set<number>;
 }
 
 /** -1..1 and back, in straight lines: a crease, not a wave. */
 const crease = (t: number) => { const f = ((t % 1) + 1) % 1; return f < 0.5 ? 4 * f - 1 : 3 - 4 * f; };
+/** The wall it hangs in front of: how far back, and how much of that distance the shadow slides. */
+const WALL = 130, SLIDE = [0.22, 0.31] as const;
 const dist = (p: V3, q: V3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 
 export function mesh(g: Drawing, pinned: number[] = []): Mesh {
@@ -35,6 +39,7 @@ export function mesh(g: Drawing, pinned: number[] = []): Mesh {
   return {
     w: g.w, h: g.h, u, far, rest, edges: g.edges,
     length: g.edges.map(([a, b]) => dist(rest[a]!, rest[b]!)),
+    layer: g.edges.map(([a, b]) => { const off = (rest[a]![2] + rest[b]![2]) / 2 / u + WALL; return off < 110 ? 0 : off < 195 ? 1 : 2; }),
     held: new Set([...pinned, ...g.nodes.flatMap(([, y], i) => (y < 0.09 * g.h ? [i] : []))]),
   };
 }
@@ -51,6 +56,22 @@ export function project(m: Mesh, [x, y, z]: V3, yaw: number, pitch: number): V3 
 const near = (m: Mesh, z: number) => Math.min(1, Math.max(0, z / (380 * m.u) + 0.5));
 export const wireWidth = (m: Mesh, z: number) => 0.55 + 1.35 * near(m, z);
 export const nodeRadius = (m: Mesh, r: number, z: number) => r * (0.65 + 0.6 * near(m, z));
+
+/**
+ * The shadow on the wall, as path data. The light is in front, up and to the left, so the
+ * further a wire hangs from the wall the further its shadow falls, and the softer (global.css
+ * draws each layer wider and fainter than the one before). Three strokes for the wires, near
+ * the wall to far from it, and one of dots for the knots: four elements, not one per wire.
+ */
+export function cast(m: Mesh, seen: V3[]): string[] {
+  const at = seen.map(([x, y, z]) => {
+    const off = Math.max(0, z + WALL * m.u);
+    return `${(x + off * SLIDE[0]).toFixed(1)} ${(y + off * SLIDE[1]).toFixed(1)}`;
+  });
+  const wires = ['', '', ''];
+  m.edges.forEach(([a, b], j) => { wires[m.layer[j]!] += `M${at[a]}L${at[b]}`; });
+  return [...wires, at.map((p) => `M${p}h.01`).join('')];
+}
 
 /** One 30fps step: carried by the turn, pushed by a hand, pulled back to its shape. */
 export function step(m: Mesh, pos: V3[], vel: V3[], turn: number, hand: { x: number; y: number; seen: V3[] } | null): void {

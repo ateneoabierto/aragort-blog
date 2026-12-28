@@ -5,7 +5,7 @@ import { nets } from '../src/assets/net/geometry';
 
 const draw = (name: 'hero' | 'mark' | 'rail', attrs: string) => {
   const g = nets[name];
-  return `<svg class="net" viewBox="0 0 ${g.w} ${g.h}" ${attrs}>${g.edges.map(([a, b]) => `<line data-a="${a}" data-b="${b}"></line>`).join('')}${g.nodes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${g.r}"></circle>`).join('')}</svg>`;
+  return `<svg class="net" viewBox="0 0 ${g.w} ${g.h}" ${attrs}>${attrs.includes('respond') ? '<g class="cast"><path></path><path></path><path></path><path></path></g>' : ''}${g.edges.map(([a, b]) => `<line data-a="${a}" data-b="${b}"></line>`).join('')}${g.nodes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${g.r}"></circle>`).join('')}</svg>`;
 };
 
 let frames: FrameRequestCallback[] = [];
@@ -53,6 +53,17 @@ it('sways once on arrival, comes to rest on the drawing, and stops the loop', as
   });
   // The mark is a signature and the rail is painted by reading: neither ever moves.
   expect([mark!.outerHTML, rail!.outerHTML]).toEqual(before);
+});
+
+it('takes its shadow along when it moves', async () => {
+  const { initNetLive } = await import('../src/scripts/netlive');
+  const shadow = () => [...document.querySelectorAll('svg[data-respond] .cast path')].map((p) => p.getAttribute('d'));
+  initNetLive();
+  frames.splice(0).forEach((f) => f((clock += 34)));
+  const moving = shadow();
+  settle();
+  expect(moving.every(Boolean)).toBe(true);
+  expect(shadow()).not.toEqual(moving);
 });
 
 it('turns to face a text, rests there, and hangs straight again', async () => {

@@ -61,4 +61,9 @@ import AboutContent from './AboutContent.astro';
   @media (max-width: 599px) {
     .drawer { width: 100vw; border-left: 0; }
   }
+  /* Beside the text it floats over it; on a phone it is the whole screen, and stays flat. */
+  @media (min-width: 600px) {
+    .drawer { background: var(--up); box-shadow: -2px 0 5px var(--near), -22px 0 48px -8px var(--far); }
+    .drawer-inner { --bg: var(--up); }
+  }
 </style>

@@ -79,7 +79,7 @@ const out = { target: '_blank', rel: 'noopener noreferrer' };
   [data-over] .both { transform: rotateY(180deg); }
   .face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-sheet); border: 1px solid var(--rule); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .front { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; background: var(--panel); }
-  .bc-net { position: absolute; top: -26px; right: -40px; width: 70%; pointer-events: none; }
+  .bc-net { position: absolute; top: -26px; right: -40px; width: 70%; pointer-events: none; --cast-k: .6; }
   .bc-net :global(.net) { width: 100%; height: auto; }
   h1 { position: relative; margin: 0 0 .5rem; font: var(--display-weight) clamp(2rem, 9vw, 2.5rem)/.95 var(--display); letter-spacing: -.05em; text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
   .front p { position: relative; margin: 0; font: 400 .9375rem/1.35 var(--ui); color: var(--fg-2); text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }

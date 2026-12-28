@@ -10,11 +10,11 @@
  * reduced motion, off screen, or on a post. The geometry and the wire are net3d.ts.
  */
 import { reduced } from './motion';
-import { mesh, nodeRadius, project, step, wireWidth, type Mesh, type V3 } from '../lib/net3d';
+import { cast, mesh, nodeRadius, project, step, wireWidth, type Mesh, type V3 } from '../lib/net3d';
 
 interface Live {
   svg: SVGSVGElement; m: Mesh; r: number; pinned: Set<number>; drawn: [number, number][];
-  circles: SVGCircleElement[]; lines: SVGLineElement[];
+  circles: SVGCircleElement[]; lines: SVGLineElement[]; shadow: SVGPathElement[];
   pos: V3[]; vel: V3[]; yaw: number; pitch: number; visible: boolean; met: boolean;
 }
 
@@ -40,6 +40,7 @@ function register(svg: SVGSVGElement): Live {
   const m = mesh({ w: vb.width, h: vb.height, nodes: drawn, edges: lines.map((l) => [Number(l.dataset.a), Number(l.dataset.b)] as const) }, pinned);
   const n: Live = {
     svg, m, r: Number(svg.dataset.respond), pinned: new Set(pinned), drawn, circles, lines,
+    shadow: [...svg.querySelectorAll<SVGPathElement>('.cast path')],
     pos: m.rest.map((p) => [...p]), vel: m.rest.map(() => [0, 0, 0]), yaw: 0, pitch: 0, visible: false, met: false,
   };
   nets.push(n);
@@ -60,6 +61,8 @@ function draw(n: Live, seen: V3[]): void {
     set(l, 'x1', p[0].toFixed(1)); set(l, 'y1', p[1].toFixed(1)); set(l, 'x2', q[0].toFixed(1)); set(l, 'y2', q[1].toFixed(1));
     set(l, 'stroke-width', wireWidth(n.m, (p[2] + q[2]) / 2).toFixed(1));
   });
+  const fallen = cast(n.m, at);
+  n.shadow.forEach((p, i) => set(p, 'd', fallen[i]!));
 }
 
 const view = (n: Live) => n.pos.map((p) => project(n.m, p, n.yaw, n.pitch));

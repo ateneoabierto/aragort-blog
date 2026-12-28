@@ -373,12 +373,29 @@ decoration that means nothing.
 
 ## Depth
 
-Almost none. Surfaces are flat, separated by 1px rules. The raised
-elements are the ones a reader calls up, all at the bottom of a phone, in thumb reach:
-Ajustes (a popover on desktop), a note, and the player while listening. None of them is
-modal or covers more than 58% of the screen, so the text they serve stays in sight, and
-a note closes Ajustes: one sheet at a time. Depth comes from the net
-passing behind type, not from shadows.
+**A shadow says what is in front; colour says where you are.** Only two kinds of thing are
+in front of something, so only they have depth:
+
+1. **A net that is an object** hangs in front of a lit wall and throws its shadow on it, as
+   Gego's *Dibujos sin papel* do. The light is in front, up and to the left: the further a
+   wire hangs from the wall, the further its shadow falls and the softer it is, and it moves
+   with the net (`cast` in `src/lib/net3d.ts`). Four strokes, not one per wire, and no blur
+   filter, so a modest phone keeps its 30fps. Where the net runs behind the title (phones) or
+   is small (the card, the Sobre mí panel), the shadow is at 60%.
+2. **What floats over the page**: Ajustes, a note, the player, the quote bar, "Sigue donde
+   quedaste", the way back to the top, a chapter's label, and Sobre mí when it opens beside a
+   text. Each has the raised surface `--up`, a lit upper edge `--edge` (the dark bars skip
+   both) and the shadow `--lift`. A sheet on the bottom edge of a phone uses `--lift-up`,
+   which is short so the line above it stays readable.
+
+Everything else is flat, separated by 1px rules: the text, the thread, the lists. No cards.
+On black a shadow alone is invisible, so there depth is light: the wall and the raised
+surface are a step brighter than the page. Alto contraste has no depth at all; what floats
+is told by its border.
+
+What floats is called up by the reader, at the bottom of a phone, in thumb reach. Ajustes, a
+note and the player are not modal and never cover more than 58% of the screen, so the text
+they serve stays in sight, and a note closes Ajustes: one sheet at a time.
 
 ## Controls
 
@@ -415,7 +432,8 @@ or Ajustes' "Reducir movimiento".
   On a phone a finger pushes it and scrolling passes over it (6°). Then it comes to rest
   and the loop stops.
 - **Depth is thickness, light is meaning.** A near wire is drawn thicker (0.6 to 1.9px) and
-  a near node larger; brightness only ever says "this is the part of the text you are on".
+  a near node larger; a wire's brightness only ever says "this is the part of the text you are
+  on". The light on the wall behind never changes.
 - **Landing:** moving down the page travels the rounded route by arc length. It leaves the
   net as a 1px wire and settles at 2px down the gutter, which rests in `--net` at `--track-alpha`. Its fill is one `--fg` colour in every
   theme and holds at the furthest point reached; it runs through every visible station and
