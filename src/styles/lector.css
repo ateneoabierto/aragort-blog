@@ -9,7 +9,7 @@
 .lector-hero-title h1 { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(3.6rem, 18vw, 9rem); line-height: var(--display-leading); letter-spacing: var(--display-tracking); margin: 0; }
 .lector-hero-title .lede { font-family: var(--read); font-size: 1.125rem; line-height: 1.5; color: var(--fg-2); max-width: 24ch; margin: 1rem 0 0; }
 .lector .privacy { color: var(--fg-2); font-size: .9375rem; }
-.lector-net-wrap { position: absolute; z-index: 0; top: -.5rem; right: calc(-1 * var(--gutter) - 24vw); width: 96vw; pointer-events: none; --net-alpha: .26; }
+.lector-net-wrap { position: absolute; z-index: 0; top: -.5rem; right: calc(-1 * var(--gutter) - 24vw); width: 96vw; pointer-events: none; --net-alpha: .26; --cast-k: .6; }
 .lector-hero-net { opacity: .9; transition: opacity var(--dur-ui) var(--ease); }
 .lector-hero-net .net { display: block; width: 100%; height: auto; }
 .lector-hero-net .net line { stroke-opacity: var(--net-alpha); }
@@ -23,7 +23,7 @@
   .lector-hero { padding-top: 4rem; }
   .lector-hero-main { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3rem; align-items: end; padding: 3rem 0 5rem; min-height: 0; }
   .lector-hero-title .lede { font-size: 1.3125rem; max-width: 28ch; margin-top: 1.5rem; }
-  .lector-net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .5; }
+  .lector-net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .5; --cast-k: 1; }
   .lector-net-wrap .net circle { stroke-opacity: 1; }
 }
 

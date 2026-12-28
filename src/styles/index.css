@@ -16,7 +16,7 @@
 .net-wrap { position: absolute; z-index: 0; top: -.5rem; right: calc(-1 * var(--gutter) - 24vw); width: 96vw; pointer-events: none; }
 .net-wrap .net { display: block; width: 100%; height: auto; }
 /* Under the title the net recedes: lines and rings at low strength. */
-.net-wrap { --net-alpha: .26; }
+.net-wrap { --net-alpha: .26; --cast-k: .6; }
 .net-wrap .net circle { stroke-opacity: .5; }
 /* On paper the bands are drawn near full strength (global.css); not where they run behind the lede. */
 @media (max-width: 899px) { .net-wrap .net[data-flag] line[data-band]:not(.path) { stroke-opacity: .36; } }
@@ -96,7 +96,7 @@
   .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3rem; align-items: end; padding: 3rem 0 7.5rem; min-height: 0; }
   .hero-title h1 { font-size: clamp(5rem, 9vw, 9rem); }
   .lede { font-size: 1.3125rem; max-width: 28ch; margin-top: 1.5rem; }
-  .net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .5; }
+  .net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .5; --cast-k: 1; }
   .net-wrap .net circle { stroke-opacity: 1; }
   .entries { --list-indent: 2.25rem; padding-left: var(--list-indent); max-width: 60rem; }
   /* Flush with the net's right edge above it; the list below is narrower, so aligning
@@ -160,7 +160,7 @@
   .hero { display: grid; grid-template-columns: 1.2fr 1fr; column-gap: 2rem; align-items: center; min-height: 0; padding: 1rem 0 2rem; }
   .hero-title h1 { font-size: clamp(3rem, 16vh, 5rem); }
   .lede { font-size: 1rem; max-width: 30ch; }
-  .net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .45; }
+  .net-wrap { position: relative; top: auto; right: auto; width: 100%; --net-alpha: .45; --cast-k: 1; }
   .net-wrap .net { width: 100%; max-height: 62vh; }
   .net-wrap .net circle { stroke-opacity: 1; }
 }

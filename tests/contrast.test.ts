@@ -24,6 +24,21 @@ describe('contrast (WCAG 2.2)', () => {
       for (const c of t.ui) expect(ratio(c, t.bg)).toBeGreaterThanOrEqual(3);
     });
   }
+  // Depth: text over the lit wall behind a net, and on what floats over the page.
+  const DEPTH = {
+    dark: { wall: '#363739', up: '#15171a', muted: '#9ea3aa' },
+    light: { wall: '#fdfcfb', up: '#fffefb', muted: '#5a5f66' },
+    sepia: { wall: '#fbf6e7', up: '#fbf4e4', muted: '#6a5943' },
+  };
+  for (const [name, d] of Object.entries(DEPTH)) it(`${name}: text passes on the lit wall and on what floats`, () => {
+    for (const c of [d.wall, d.up]) { expect(css).toContain(c); expect(ratio(d.muted, c)).toBeGreaterThanOrEqual(4.5); }
+    for (const c of THEMES[name as keyof typeof DEPTH].text) expect(ratio(c, d.up)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('contrast: has no depth to read past', () => {
+    const block = css.match(/:root\[data-theme="contrast"\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    for (const t of ['--wall: transparent', '--cast-a: 0;', '--up: #000000', '--edge: transparent', '--near: transparent', '--far: transparent']) expect(block).toContain(t);
+  });
+
   it('the table matches global.css', () => {
     for (const t of Object.values(THEMES)) for (const c of [t.bg, t.panel, ...t.text, ...t.ui]) expect(css.toLowerCase()).toContain(c);
   });

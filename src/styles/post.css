@@ -146,7 +146,7 @@
 /* Leer en voz alta: the sentence being read. */
 ::highlight(voz) { background-color: color-mix(in srgb, var(--hue) 34%, var(--bg)); color: inherit; }
 /* The player, at the foot of the screen while listening; what else lives there moves up. */
-.voz { position: fixed; z-index: 29; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 14px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); animation: panel-in var(--dur-draw) var(--ease); }
+.voz { position: fixed; z-index: 29; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 14px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); box-shadow: var(--lift); animation: panel-in var(--dur-draw) var(--ease); }
 .voz[hidden], .voz [hidden] { display: none; }
 .voz p { flex: 1; min-width: 0; margin: 0; font: 400 .8125rem/1.3 var(--ui); font-variant-numeric: tabular-nums; }
 .voz b { display: block; font-weight: 600; font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -156,7 +156,7 @@
 .voz .voz-rate { font-size: .9375rem; }
 /* Citar: with words selected, a bar like the player's. By the words with a mouse; at the foot
    of the screen on a phone, clear of the menu the phone itself opens. */
-.cita { position: fixed; z-index: 28; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 4px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); animation: panel-in var(--dur-draw) var(--ease); }
+.cita { position: fixed; z-index: 28; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 4px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); box-shadow: var(--lift); animation: panel-in var(--dur-draw) var(--ease); }
 .cita[hidden] { display: none; }
 .cita button { flex: 1 0 auto; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); white-space: nowrap; color: inherit; background: none; border: 0; border-radius: var(--r); cursor: pointer; }
 .cita button:focus-visible { outline-color: var(--bg); outline-offset: -4px; }
@@ -180,7 +180,7 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
    Nothing sits between the paragraphs. Without JS the notes stay there, open. */
 @media (max-width: 1099px) { .js .prose .note { display: none; } }
 .prose .nref.is-active { color: var(--bg); background: var(--hue); border-radius: 3px; box-shadow: 0 0 0 .15em var(--hue); line-height: 1; }
-.nota-panel { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding: 0 16px calc(1.25rem + env(safe-area-inset-bottom)); animation: panel-in var(--dur-draw) var(--ease); }
+.nota-panel { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; --bg: var(--up); background: var(--bg); box-shadow: inset 0 1px 0 var(--edge), var(--lift-up); color: var(--fg); border-top: 1px solid var(--rule); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding: 0 16px calc(1.25rem + env(safe-area-inset-bottom)); animation: panel-in var(--dur-draw) var(--ease); }
 .nota-panel[hidden] { display: none; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(24px); } }
 .nota-head { position: sticky; top: 0; display: flex; align-items: center; gap: .5rem; padding: .75rem 0; background: var(--bg); }
@@ -212,7 +212,7 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 @media (min-width: 1100px) { .prose > .note.is-lit { border-left-width: 3px; } .prose > .note { border-left: 1px solid var(--hue-ui); } .prose > .note.is-lit { border-left: 3px solid var(--hue-ui); } }
 
 /* Sigue donde quedaste: phone, a bar within thumb reach; desktop, a small card. */
-.resume { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .6rem; padding: .6rem .6rem .6rem 1rem; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); font: 500 .9375rem/1.3 var(--ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.resume { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .6rem; padding: .6rem .6rem .6rem 1rem; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); box-shadow: var(--lift); font: 500 .9375rem/1.3 var(--ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .resume.in { opacity: 1; transform: none; }
 .resume p { margin: 0 auto 0 0; }
 .resume button { font: inherit; color: var(--fg); background: var(--bg); border: 0; border-radius: var(--r); min-height: 44px; padding: 0 .9rem; cursor: pointer; }

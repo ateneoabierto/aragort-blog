@@ -31,6 +31,14 @@
   --mark: rgba(226, 166, 56, .28);
   --mark-hover: rgba(226, 166, 56, .45);
   --underline: 1px;
+  /* Depth (DESIGN.md). --wall: the light on the wall behind a net; --cast: the net's shadow
+     on it. --up: the surface of what floats over the page, --edge the light on its upper
+     edge, --near and --far the two shadows it throws. On black a shadow alone is invisible,
+     so there the wall and the surface are lit instead. */
+  --wall: #363739; --cast: #000000; --cast-a: .9;
+  --up: #15171a; --edge: rgba(255, 255, 255, .16); --near: rgba(0, 0, 0, .44); --far: rgba(0, 0, 0, .94);
+  --lift: 0 2px 5px var(--near), 0 22px 48px -8px var(--far);
+  --lift-up: 0 -2px 5px var(--near), 0 -6px 18px -6px var(--far); /* a sheet at the bottom edge: short, so the line above it stays readable */
   /* Type: Geist for display, UI and body; Geist Mono for code and the source view. */
   --sans: "Geist", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -56,6 +64,7 @@
   --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
   --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
   --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
+  --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
@@ -63,6 +72,7 @@
     --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
     --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
     --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
+    --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
     color-scheme: light;
   }
 }
@@ -71,13 +81,16 @@
   --bg: #f3ead6; --panel: #e9dec5; --fg: #33291d; --fg-read: #33291d; --fg-2: #6a5943; --rule: #d6c8a8;
   --net: #33291d; --net-alpha: .55; --track-alpha: .349; --focus: #af7a19; --link: #805a13;
   --mark: rgba(226, 166, 56, .34); --mark-hover: rgba(226, 166, 56, .55);
+  --wall: #fbf6e7; --cast: #4a3212; --cast-a: .22; --up: #fbf4e4; --edge: #fffaf0; --near: rgba(74, 50, 18, .15); --far: rgba(74, 50, 18, .32);
   color-scheme: light;
 }
-/* Alto contraste: black and white, AAA body text, solid 2px link underlines, no highlight band. */
+/* Alto contraste: black and white, AAA body text, solid 2px link underlines, no highlight
+   band and no depth: what floats is told by its border. */
 :root[data-theme="contrast"] {
   --bg: #000000; --panel: #141414; --fg: #ffffff; --fg-read: #ffffff; --fg-2: #d0d0d0; --rule: #9a9a9a;
   --net: #ffffff; --net-alpha: .85; --track-alpha: .245; --focus: #ffc233; --link: #ffd166;
   --mark: transparent; --mark-hover: rgba(255, 209, 102, .28); --underline: 2px;
+  --wall: transparent; --cast-a: 0; --up: #000000; --edge: transparent; --near: transparent; --far: transparent;
   color-scheme: dark;
 }
 
@@ -197,6 +210,16 @@ a { color: inherit; }
 .net { display: block; overflow: visible; }
 .net line { stroke: var(--net); stroke-opacity: var(--net-alpha); vector-effect: non-scaling-stroke; }
 .net circle { fill: var(--bg); stroke: var(--net); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* A net that is an object hangs in front of a lit wall and throws its shadow on it, as
+   Gego's drawings without paper do. The light spills past the drawing's own box
+   (border-image can; a background cannot) and fades into the page. */
+.net[data-respond] { border-image: radial-gradient(closest-side at 50% 46%, var(--wall), color-mix(in srgb, var(--wall) 55%, transparent) 45%, transparent) fill 1 / 0 / clamp(2rem, 6vw, 5rem); }
+.net .cast { fill: none; stroke: var(--cast); stroke-linecap: round; opacity: calc(var(--cast-a) * var(--cast-k, 1)); }
+/* In the drawing's units, so a small net throws a fine shadow. */
+.net .cast path { stroke-width: 1.5; stroke-opacity: .86; }
+.net .cast path:nth-child(2) { stroke-width: 2.2; stroke-opacity: .7; }
+.net .cast path:nth-child(3) { stroke-width: 3.2; stroke-opacity: .53; }
+.net .cast path:nth-child(4) { stroke-width: 7; stroke-opacity: .6; }
 .net:not([data-respond]) line { stroke-width: 1; } /* the ones with depth carry each wire's own width (net3d.ts) */
 
 /* The flag on every net, from the 48px mark to the hero: three bands by height, amarillo
@@ -265,7 +288,7 @@ a { color: inherit; }
 :root[data-motion="reduce"]::view-transition-new(*) { animation: none !important; }
 
 /* Back to top: small, bottom-right, above the content, out of the reading column's way. */
-.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
+.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
 .to-top:hover { border-color: var(--fg-2); }
 .to-top[hidden] { display: none; }
 main:focus { outline: none; }
@@ -285,7 +308,7 @@ main:focus { outline: none; }
 .site .tick[hidden] { display: none; }
 /* The label: number and title, under the line, in the panel's chrome so it reads as a
    thing that opened rather than as text lying on the page. */
-.site .tick .tt { position: absolute; top: 15px; left: calc(50% + var(--tt-shift, 0px)); transform: translateX(-50%) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.site .tick .tt { position: absolute; top: 15px; left: calc(50% + var(--tt-shift, 0px)); transform: translateX(-50%) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .site .tick[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
 .site .tick[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
 .site .tick[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }
@@ -318,6 +341,7 @@ main:focus { outline: none; }
   :root, :root:not([data-theme]), :root[data-theme] {
     --bg: #ffffff; --panel: #ffffff; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #c9c7c0; --net: #15171a;
     --h-amarillo: #8b6114; --h-azul: #2e5c9c; --h-rojo: #b23a35; --hu-amarillo: #a86f10; --hu-azul: #2464be; --hu-rojo: #c63a29;
+    --wall: transparent; --cast-a: 0; --up: #ffffff; --edge: transparent; --near: transparent; --far: transparent;
     color-scheme: light;
   }
   .site, .site-foot, .skip, .to-top, dialog, .ext-arrow { display: none !important; }

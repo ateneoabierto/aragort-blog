@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { nets } from '../src/assets/net/geometry';
-import { mesh, project, step, wireWidth, type V3 } from '../src/lib/net3d';
+import { cast, mesh, project, step, wireWidth, type V3 } from '../src/lib/net3d';
 import { exitNode } from '../src/lib/netpath';
 
 const exit = exitNode(nets.hero);
@@ -23,6 +23,18 @@ it('has depth: near wires are thicker than far ones', () => {
   const m = hero(), zs = m.rest.map((p) => p[2]);
   expect(Math.max(...zs) - Math.min(...zs)).toBeGreaterThan(150);
   expect(wireWidth(m, Math.max(...zs))).toBeGreaterThan(1.4 * wireWidth(m, Math.min(...zs)));
+});
+
+it('throws its shadow down and to the right, further the further it hangs from the wall', () => {
+  const m = hero(), seen = m.rest.map((p) => project(m, p, 0, 0));
+  const [near, mid, far, knots] = cast(m, seen);
+  // Every wire is in one of the three strokes, and every knot is a dot.
+  expect([near, mid, far].join('').match(/M/g)).toHaveLength(m.edges.length);
+  for (const d of [near, mid, far]) expect(d).not.toBe('');
+  const fall = knots!.split('M').slice(1).map((s, i) => { const [x, y] = s.replace('h.01', '').split(' ').map(Number); return [x! - seen[i]![0], y! - seen[i]![1], seen[i]![2]] as V3; });
+  for (const [dx, dy] of fall) { expect(dx).toBeGreaterThan(0); expect(dy).toBeGreaterThan(dx); }
+  const byDepth = [...fall].sort((p, q) => p[2] - q[2]);
+  expect(byDepth.at(-1)![0]).toBeGreaterThan(5 * byDepth[0]![0]);
 });
 
 it('moves as one piece: a push reaches the neighbours, wires keep their length, and it settles', () => {

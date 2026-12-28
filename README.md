@@ -206,5 +206,8 @@ npm run build && node scripts/csp.mjs dist csp.caddy && cat csp.caddy
 | Dark | Link text on highlighter band (`fg` on `band .28`) | 10.75 | 4.5 |
 | Dark | Link text on hover band (`fg` on `band .45`) | 6.69 | 4.5 |
 | Dark | Net nodes, focus ring, progress (UI) (`focus` on `bg`) | 9.75 | 3 |
+| Light | Muted text at the brightest point of the wall behind a net (`fg-2` on `wall`) | 6.28 | 4.5 |
+| Dark | Same | 4.69 | 4.5 |
+| Sepia | Same | 6.22 | 4.5 |
 
 Band pairs are the amarillo highlight composited over the page background before the ratio is taken.
