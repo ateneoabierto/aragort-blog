@@ -72,7 +72,7 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 
 `/card/` (English) and `/tarjeta/` (Spanish) are the card a QR points to at events: their own page, without the site's header and footer, and not indexed. A tap turns the card over to show its QR. `src/lib/card.ts` is the one source for both pages and for the vCard each hands out; the QR codes are frozen in `src/assets/qr.ts` (`node scripts/generate-qr.mjs` after changing an address, needs `qrencode`).
 
-**The address is kept from harvesters.** The page spells it (`ateneo[at]aragort[dot]com`), the source holds it in two pieces, and a tap puts it together, opens the mail app and writes it out. Only the `.vcf` files carry it whole, since a saved contact needs it, and no page links them: the button builds the path.
+**Addresses are kept from harvesters**, here and across the site (`src/lib/mail.ts`, `Mail.astro`). The page spells them (`ateneo[at]aragort[dot]com`), the source holds them in two pieces, and a tap puts one together, writes it out and opens the mail app. Only the `.vcf` files carry it whole, since a saved contact needs it, and no page links them: the button builds the path.
 
 ## Reading settings, motion and the preview
 

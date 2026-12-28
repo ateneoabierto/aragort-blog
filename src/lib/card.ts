@@ -2,13 +2,14 @@
  * The virtual business card: one source for its two pages (/card in English, /tarjeta in
  * Spanish) and the vCard each hands out, so they can never disagree.
  */
+import type { Mail } from './mail';
+
 export type Lang = 'en' | 'es';
 
 export const card = {
   given: 'David',
   family: 'Aragort',
-  /** In two pieces, here and in the page: address harvesters read public source and HTML. */
-  mail: { user: 'ateneo', host: 'aragort.com' },
+  mail: { user: 'ateneo', host: 'aragort.com' } satisfies Mail as Mail,
   signal: { name: 'david.212', href: 'https://signal.me/#eu/HYYZw08LbQ7QK7askiGHW5_ufvdwcJZOQe0gYAGOHQNReaYiDqdGFJpYKP6TMxZJ' },
   linkedin: { name: 'davidaragort', href: 'https://www.linkedin.com/in/davidaragort' },
   web: { name: 'aragort.com', href: 'https://aragort.com' },
@@ -22,22 +23,16 @@ export const copy = {
     role: 'Digital security specialist, digital rights advocate and Ateneo Abierto founder',
     title: 'Founder', work: 'Digital security specialist and digital rights advocate',
     page: 'Card', save: 'Save contact', turn: 'Show the QR code', front: 'Tap the card to show its QR code', back: 'Tap to turn it back',
-    scan: 'Scan me', email: 'Email', site: 'Website', spelled: ['[at]', '[dot]'], home: 'David Aragort, home page',
+    scan: 'Scan me', email: 'Email', site: 'Website', home: 'David Aragort, home page',
   },
   es: {
     path: '/tarjeta/', file: 'david-aragort-es', ateneo: 'https://ateneo-abierto.org',
     role: 'Especialista en seguridad digital, defensor de derechos digitales y fundador de Ateneo Abierto',
     title: 'Fundador', work: 'Especialista en seguridad digital y defensor de derechos digitales',
     page: 'Tarjeta', save: 'Guardar contacto', turn: 'Mostrar el código QR', front: 'Toca la tarjeta para mostrar su QR', back: 'Toca para volver',
-    scan: 'Escanéame', email: 'Correo', site: 'Sitio web', spelled: ['[arroba]', '[punto]'], home: 'David Aragort, portada',
+    scan: 'Escanéame', email: 'Correo', site: 'Sitio web', home: 'David Aragort, portada',
   },
 } as const;
-
-/** The address as a person reads it and a harvester does not: "ateneo[at]aragort[dot]com". */
-export const spelled = (lang: Lang): string => {
-  const [at, dot] = copy[lang].spelled;
-  return `${card.mail.user}${at}${card.mail.host.replaceAll('.', dot)}`;
-};
 
 /** RFC 6350 text escaping: backslash, comma, semicolon and newline. */
 const esc = (s: string) => s.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');

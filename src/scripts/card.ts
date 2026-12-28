@@ -1,6 +1,6 @@
 /**
- * The business card. It turns over to show its QR, and the two things a harvester looks
- * for, the address and the contact file, exist only once a person asks for them.
+ * The business card. It turns over to show its QR, and the contact file, which has the
+ * whole address in it, is named only once a person asks for it.
  */
 export function initCard(root: HTMLElement): void {
   const flip = root.querySelector<HTMLButtonElement>('[data-flip]')!;
@@ -22,16 +22,6 @@ export function initCard(root: HTMLElement): void {
     const a = document.createElement('a');
     a.href = `/${file}`;
     a.download = file;
-    a.click();
-  });
-
-  // The mail app opens, and the address is written out in case there is none.
-  const mail = root.querySelector<HTMLButtonElement>('[data-user]')!;
-  mail.addEventListener('click', () => {
-    const address = `${mail.dataset.user}@${mail.dataset.host}`;
-    mail.querySelector('small')!.textContent = address;
-    const a = document.createElement('a');
-    a.href = `mailto:${address}`;
     a.click();
   });
 }

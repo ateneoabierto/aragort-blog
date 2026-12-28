@@ -85,9 +85,11 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
     import { initToTop } from '../scripts/totop';
     import { initNetLive } from '../scripts/netlive';
     import { initDrawer } from '../scripts/drawer';
+    import { initMail } from '../scripts/mail';
     import { whenActive } from '../scripts/active';
     initToTop();
     initDrawer();
+    initMail();
     whenActive(initNetLive);
   </script>
 </body>

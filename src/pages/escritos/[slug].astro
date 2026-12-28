@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Net from '../../components/Net.astro';
+import Mail from '../../components/Mail.astro';
 import Signature from '../../components/Signature.astro';
 import { getPosts, type Post } from '../../lib/collection';
 import { formatDateEs } from '../../lib/posts';
@@ -81,7 +82,7 @@ const filename = `${post.id}.md`;
         {version && <p>{version}</p>}
       </section>
       <Signature>
-        <p class="who-mail"><a href="mailto:hola@aragort.com">Escríbeme</a> hola@aragort.com</p>
+        <p class="who-mail"><Mail label="Escríbeme" /></p>
       </Signature>
       <section class="onward end-sec" data-done aria-labelledby="onward-k">
         <h2 class="sec-k" id="onward-k">Sigue leyendo</h2>

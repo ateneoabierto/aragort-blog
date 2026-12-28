@@ -8,7 +8,8 @@
 import Base from '../layouts/Base.astro';
 import Net from './Net.astro';
 import { qr } from '../assets/qr';
-import { card, copy, spelled, type Lang } from '../lib/card';
+import { card, copy, type Lang } from '../lib/card';
+import { spelled } from '../lib/mail';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -17,7 +18,7 @@ const name = `${card.given} ${card.family}`;
 const [roleHead, roleTail] = t.role.split(card.ateneo);
 const code = qr[lang];
 // Where each may break in two on a narrow phone: after the at, after the slash.
-const [user, host] = spelled(lang).split(/(?<=^[^\]]*\])/);
+const [user, host] = spelled(card.mail, lang);
 const [site, path] = code.url.replace('https://', '').split(/(?<=\/)/);
 const out = { target: '_blank', rel: 'noopener noreferrer' };
 ---
@@ -51,7 +52,7 @@ const out = { target: '_blank', rel: 'noopener noreferrer' };
     <button type="button" class="save" data-save={t.file}>{t.save}</button>
     <ul>
       <li><a href={card.signal.href} {...out}>Signal<small>{card.signal.name}</small></a></li>
-      <li><button type="button" data-user={card.mail.user} data-host={card.mail.host}>{t.email}<small>{user}<wbr />{host}</small></button></li>
+      <li><button type="button" data-user={card.mail.user} data-host={card.mail.host}>{t.email}<small data-address>{user}<wbr />{host}</small></button></li>
       <li><a href={card.linkedin.href} target="_blank" rel="me noopener noreferrer">LinkedIn<small>{card.linkedin.name}</small></a></li>
       <li><a href="/">{t.site}<small>{card.web.name}</small></a></li>
     </ul>

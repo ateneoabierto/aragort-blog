@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { qr } from '../src/assets/qr';
-import { card, copy, spelled, vcard, type Lang } from '../src/lib/card';
+import { card, copy, vcard, type Lang } from '../src/lib/card';
 import { initCard } from '../src/scripts/card';
 
 const caddyfile = readFileSync('Caddyfile', 'utf8');
@@ -44,20 +44,8 @@ describe('the card pages', () => {
   });
 });
 
-describe('the address', () => {
-  it('is spelled for a person, in each language', () => {
-    expect(spelled('en')).toBe('ateneo[at]aragort[dot]com');
-    expect(spelled('es')).toBe('ateneo[arroba]aragort[punto]com');
-  });
-
-  it('is never whole in the public source, and neither page points at the file that has it', () => {
-    for (const file of ['src/lib/card.ts', 'src/components/BusinessCard.astro', 'src/scripts/card.ts']) {
-      const source = readFileSync(file, 'utf8');
-      expect(source).not.toContain(address);
-      expect(source).not.toMatch(/(href|save)="[^"]*\.vcf/);
-    }
-    expect(page).not.toContain('mailto:');
-  });
+it('never points at the contact file in the page: a harvester would find the address in it', () => {
+  expect(page).not.toMatch(/(href|save)="[^"]*\.vcf/);
 });
 
 describe('the card in the hand', () => {
@@ -66,8 +54,7 @@ describe('the card in the hand', () => {
     document.body.innerHTML = `<div data-card>
       <div class="face front"></div><div class="face back"></div>
       <button data-flip></button><p data-hint data-front="Mostrar" data-back="Volver"></p>
-      <button data-save="david-aragort"></button>
-      <button data-user="${card.mail.user}" data-host="${card.mail.host}">Correo<small>${spelled('es')}</small></button></div>`;
+      <button data-save="david-aragort"></button></div>`;
     const root = document.querySelector<HTMLElement>('[data-card]')!;
     initCard(root);
     const went: string[] = [];
@@ -86,14 +73,6 @@ describe('the card in the hand', () => {
     expect(root.querySelector('[data-hint]')!.textContent).toBe('Volver');
     flip.click();
     expect([front!.inert, back!.inert]).toEqual([false, true]);
-  });
-
-  it('writes the address and opens the mail app only when asked', () => {
-    const { root, went } = build();
-    expect(root.innerHTML).not.toContain(address);
-    root.querySelector<HTMLButtonElement>('[data-user]')!.click();
-    expect(went).toEqual([`mailto:${address}`]);
-    expect(root.querySelector('small')!.textContent).toBe(address);
   });
 
   it('hands over the contact file', () => {

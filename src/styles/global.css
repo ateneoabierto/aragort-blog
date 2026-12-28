@@ -157,6 +157,9 @@ a { color: inherit; }
    overflow:hidden cannot clip it because the note is not a containing block, so it stretched
    the document and the phone scrolled sideways. */
 .visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* An address is a button that reads as a link (Mail.astro). */
+.mail { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.mail:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
 /* External links: the arrow is glued to the last word and never underlined. */
 .ext-tail { white-space: nowrap; }
 .ext-arrow { display: inline-block; margin-left: .12em; font-size: .72em; vertical-align: .35em; font-weight: 600; text-decoration: none; }

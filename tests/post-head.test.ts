@@ -32,5 +32,5 @@ it('closes with one labelled section per thing', () => {
   expect(labels.map((m) => m[2])).toEqual(['Este texto', 'Sigue leyendo']);
   for (const [, id] of labels) expect(end).toContain(`aria-labelledby="${id}"`);
   // Writing to David belongs with who he is, not with what to read next.
-  expect(end).toMatch(/<Signature>[\s\S]*mailto:[\s\S]*<\/Signature>/);
+  expect(end).toMatch(/<Signature>[\s\S]*<Mail[\s\S]*<\/Signature>/);
 });

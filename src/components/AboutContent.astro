@@ -10,6 +10,7 @@
  */
 import Net from './Net.astro';
 import ExtLink from './ExtLink.astro';
+import Mail from './Mail.astro';
 import { nets } from '../assets/net/geometry';
 import { exitNode, exitPath } from '../lib/netpath';
 
@@ -63,7 +64,7 @@ const hello = 'Hola, me llamo David. Soy caraqueño. Desde 2019 trabajo en segur
       <li class="about-node-item contact-item">
         <span class="about-node" aria-hidden="true"><span class="hue-dot"></span></span>
         <dl class="contact">
-          <div><dt>Correo</dt><dd><a href="mailto:hola@aragort.com">hola@aragort.com</a></dd></div>
+          <div><dt>Correo</dt><dd><Mail /></dd></div>
           <div><dt>GitHub</dt><dd><ExtLink href="https://github.com/dvd117" rel="me">github.com/dvd117</ExtLink></dd></div>
           <div><dt>LinkedIn</dt><dd><ExtLink href="https://www.linkedin.com/in/davidaragort" rel="me">linkedin.com/in/davidaragort</ExtLink></dd></div>
         </dl>
@@ -136,7 +137,7 @@ const hello = 'Hola, me llamo David. Soy caraqueño. Desde 2019 trabajo en segur
   .contact div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; min-height: 44px; border-bottom: 1px solid var(--rule); }
   .contact dt { color: var(--fg-2); font-size: .875rem; }
   .contact dd { margin: 0; overflow-wrap: anywhere; }
-  .contact :global(a) { font-weight: 500; }
+  .contact :global(:is(a, .mail)) { font-weight: 500; }
 
   /* The page's hero is the landing's (index.css .hero): phone first, the net bleeds off
      the right edge behind the title and lede, quiet enough that both stay AA over it, and
