@@ -243,17 +243,22 @@ a { color: inherit; }
 /* The rail is painted as you read (reading.ts), each part easing into its colour. */
 .net.live :is(line, circle) { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
 
-/* Moving between pages: cross-document View Transitions, CSS only.
-   Titles and nets stay on their own pages instead of flying as scaled snapshots. The
-   landing and post keep only the small hue dot paired by slug. The pages fade through: the
-   old one is gone in the first 120ms, and the new one rises 6px in over the page
-   duration from 60ms, so two pages of large type never sit on top of each other. */
-@view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: var(--dur-page); animation-timing-function: var(--ease); }
-::view-transition-old(root) { animation: 120ms var(--ease) both vt-out; }
-::view-transition-new(root) { animation: var(--dur-page) var(--ease) 60ms both vt-rise-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-rise-in { from { opacity: 0; transform: translateY(6px); } }
+/* Moving between pages: cross-document View Transitions, with a direction. Going into a text
+   the old page gives way to the left and the new one comes in from the right; going back it
+   is the other way round (src/lib/direction.ts sets the type). It is a few pixels, not a
+   screen: enough to say where you went. The header does not move, because it is the same
+   one, and only the hue dot travels, paired by slug. Base.astro turns it on. */
+:root { --vt-side: 1; }
+:root:active-view-transition-type(back) { --vt-side: -1; }
+.site { view-transition-name: site; }
+::view-transition { background: var(--bg); }
+::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: var(--ease); }
+::view-transition-old(root) { animation: 110ms var(--ease) both vt-out; }
+::view-transition-new(root) { animation: 240ms var(--ease) 30ms both vt-in; }
+::view-transition-old(site) { display: none; }
+::view-transition-new(site) { animation: none; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--vt-side) * -20px)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--vt-side) * 36px)); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

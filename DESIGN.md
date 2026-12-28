@@ -399,11 +399,15 @@ I use one curve and three durations: `--ease: cubic-bezier(.2, 0, 0, 1)`,
 own weight (see the rule below). All of it is off under `prefers-reduced-motion`
 or Ajustes' "Reducir movimiento".
 
-- **Between pages:** cross-document View Transitions, CSS only. Titles and nets stay on
-  their own pages instead of scaling between them. The pages fade through: the old one is
-  gone in 120ms, the new one rises 6px in over `--dur-page` from 60ms, so two pages of
-  display type never overlap. Only the hue dot travels, from the landing entry to the post.
-  The nav's raised tab does not travel between pages -- it swaps at once. Same-origin pages are prerendered on hover or focus.
+- **Between pages:** cross-document View Transitions, with a direction. Going into a text,
+  the old page leaves 20px to the left in 110ms and the new one comes in 36px from the
+  right in 240ms; going back, or up to the landing, is the mirror image. A few pixels say
+  where you went without moving a screenful of text. The header holds still, titles and nets
+  stay on their own pages, and only the hue dot travels, from the landing entry to the post.
+  On an iPhone, going back is Safari's own swipe, so the page adds nothing to it.
+- **Pages open at once.** After a first visit the site is on the device, so moving around it
+  never waits for the network, and works with no signal. A page that is not on the device
+  then says so, in the shape of the 404.
 - Each page's net stays on its own page.
 - **The net hangs still, and every movement has a cause.** On arrival, one short sway that
   settles in about two seconds. On a text (hover or focus on desktop, reaching it on a

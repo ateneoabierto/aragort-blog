@@ -13,7 +13,7 @@ it('takes every control corner from the tokens', () => {
 it('labels every section the same way', () => {
   const page = readFileSync('src/pages/escritos/[slug].astro', 'utf8');
   expect(page).toMatch(/<h2 class="sec-k" id="encorto-title">Las tres ideas/);
-  expect(readFileSync('src/pages/404.astro', 'utf8')).toMatch(/<h2 class="sec-k" id="onward-t">/);
+  expect(readFileSync('src/components/Lost.astro', 'utf8')).toMatch(/<h2 class="sec-k" id="onward-t">/);
   expect(readFileSync('src/scripts/note-panel.ts', 'utf8')).toContain("el('summary', 'sec-k'");
 });
 

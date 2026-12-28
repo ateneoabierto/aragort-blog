@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import AboutDrawer from '../components/AboutDrawer.astro';
 import { headScript } from '../lib/settings';
 import { hueScript } from '../lib/lasthue';
-
+import { directionScript } from '../lib/direction';
 
 interface Props {
   title: string;
@@ -37,6 +37,9 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
+  <!-- In the page and not in global.css: Chrome may reveal a page before its stylesheet has
+       been applied, and without this rule at that moment there is no transition. -->
+  <style is:inline>@view-transition{navigation:auto}</style>
   <title>{pageTitle}</title>
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -67,6 +70,8 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   {!hue && <script is:inline set:html={hueScript()} />}
   <!-- JS-only controls take their final layout before first paint (no layout shift). -->
   <script is:inline>document.documentElement.classList.add('js')</script>
+  <!-- Which way the next page comes in. It has to run before the first frame. -->
+  <script is:inline set:html={directionScript()} />
   <!-- Prerender same-origin pages on hover, pointerdown or focus (Chromium). Other browsers ignore it. -->
   <script type="speculationrules" is:inline set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.md' } }, { not: { href_matches: '/rss.xml' } }] }, eagerness: 'moderate' }] })} />
   <slot name="head" />
@@ -91,6 +96,12 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
     initDrawer();
     initMail();
     whenActive(initNetLive);
+    // The local copy (src/sw/sw.js), once the page has everything it needs for itself.
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) whenActive(() => {
+      // Browsers look for a new build in their own time; ask, so a correction is one page away.
+      const keep = () => { navigator.serviceWorker.register('/sw.js').then((r) => r.active && r.update()).catch(() => {}); };
+      if (document.readyState === 'complete') keep(); else addEventListener('load', keep, { once: true });
+    });
   </script>
 </body>
 </html>

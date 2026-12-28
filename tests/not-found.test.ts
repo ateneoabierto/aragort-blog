@@ -18,9 +18,9 @@ it('does not let a miss inherit the headers of the path it was looking for', () 
 
 it('says so, stays out of the index and lists what is published', () => {
   const page = readFileSync('src/pages/404.astro', 'utf8');
-  expect(page).toMatch(/<h1>Esta página no existe<\/h1>/);
+  expect(page).toMatch(/<Lost title="Esta página no existe"/);
   expect(page).toMatch(/<Base [^>]*noindex/);
-  expect(page).toContain('getPosts()');
+  expect(readFileSync('src/components/Lost.astro', 'utf8')).toContain('getPosts()');
 });
 
 it('keeps the security headers on the error page', () => {

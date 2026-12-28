@@ -91,7 +91,7 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 Each setting is one `data-*` attribute on `<html>`, applied before first paint by an inline script generated from `src/lib/settings.ts`, and stored in `localStorage` (`aragort-lectura`).
 
 **Motion** is functional, 120 to 360ms, and off under `prefers-reduced-motion` or the panel's "Reducir movimiento". The large nets (landing, Sobre mí, 404) are objects: a folded sheet of wire that hangs still and moves only for a reason. It sways once on arrival, turns toward the text you are on, and gives way under the cursor or a finger, each wire pulling the ones it is joined to. `src/lib/net3d.ts` holds the geometry and the wire, `src/scripts/netlive.ts` the loop: 30fps while something moves, none at rest. The header and footer marks and a post's rail never move. All of it is off under reduced motion (OS or Ajustes):
-- Moving between pages uses cross-document View Transitions, CSS only. The old page is gone in 120ms and the new one rises 6px in over 280ms from 60ms. Only the small hue dot is paired by slug between the landing entry and post; titles, nets and the nav tab do not travel. Same-origin pages are prerendered on hover or focus (Chromium).
+- Moving between pages uses cross-document View Transitions with a direction: forward into a text, back out of it (`src/lib/direction.ts` sets it, `global.css` draws it). Only the small hue dot is paired by slug between the landing entry and post; the header holds still, and titles and nets do not travel. `@view-transition` is inline in `Base.astro` on purpose: from the stylesheet, Chrome lost about half of the transitions.
 - On the index, hovering or focusing an entry lights its own region of the net (`regionsFor` in `src/lib/netpath.ts`: the entry's route, assigned oldest post first so sections never move, grown with the nodes one wire away from its own node). A wire lights once both of its nodes are lit, so regions knit together and the net fills as posts accumulate — about a quarter of it for one post, four fifths for six. Light is only ever added, never taken away; the lit trail recolours to the current entry's hue. On a phone, the entry in the middle of the screen does, in a sticky net band.
 - On a post, the rail lights node by node as you read and gives the light back when you scroll up, so it always answers where you are, like the chapter dot and the time left. A compact bar with the time left appears on scroll-up, and footnote markers draw a wire to their margin note (on a phone, a tap opens the note at the bottom).
 - At the end of a post, the net completes with one pulse and "Sigue leyendo" fades in with the next post.
@@ -116,6 +116,26 @@ npm test          # vitest
 ```
 
 Requires Node 22.12 or later. After changing a Markdown plugin (`src/lib/rehype-*.ts`), delete `node_modules/.astro`: Astro caches rendered posts and does not notice plugin changes. Markdown uses Astro's `unified()` processor (remark/rehype) rather than the default Sätteri pipeline, because the margin-note plugin is a standard rehype plugin.
+
+## The local copy
+
+After a first visit the site is kept on the reader's device by a service worker, `/sw.js`: pages open without waiting for the network and can be read with no signal. `src/lib/offline.ts` writes it at the end of the build from `src/sw/sw.js`, with the list of what to keep: the pages, the 20 newest posts, the scripts and styles they load, the default fonts and the card's contact files. The typefaces of Ajustes are kept once picked.
+
+- **Inside the site** a page opens from the copy. **Arriving from outside**, or reloading, asks the network first and falls back to the copy after 1.5 seconds, so a new post is there on arrival.
+- **Publishing** needs nothing extra. Every page asks for `/sw.js`; when its list has changed, only the files that changed are downloaded, and the next page opened is the new one.
+- **Every file is checked against its SHA-256** before it is kept, so a Wi-Fi login page or a CDN challenge can never be stored as a page of the site. If the CDN ever rewrites the HTML, the copy simply never installs and the site works as if it had none.
+- With the browser's data saver on, only the offline page and the shared files are downloaded ahead.
+- **To turn it off**, removing the file is not enough: devices that have it keep it. Publish a `/sw.js` that deletes its caches and unregisters itself:
+
+  ```js
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', (e) => e.waitUntil((async () => {
+    for (const k of await caches.keys()) await caches.delete(k);
+    await self.registration.unregister();
+  })()));
+  ```
+
+It does not run in `npm run dev`, nor in the preview.
 
 ## The net
 

@@ -1,68 +1,11 @@
 ---
-/*
- * Página no encontrada. It is the landing with the line cut: the wire leaves the net and
- * ends in a loose node, and a new one starts at the posts. Caddy serves it for every miss,
- * with a 404 (see handle_errors in the Caddyfile).
- */
+/* Página no encontrada. Caddy serves it for every miss, with a 404 (see handle_errors in
+ * the Caddyfile). */
 import Base from '../layouts/Base.astro';
-import Net from '../components/Net.astro';
-import { getPosts } from '../lib/collection';
-import { formatDateEs } from '../lib/posts';
-import { nets } from '../assets/net/geometry';
-import { exitNode } from '../lib/netpath';
-import '../styles/track.css';
-import '../styles/index.css';
+import Lost from '../components/Lost.astro';
 
-const posts = (await getPosts()).slice(0, 5);
-const { w, h, nodes } = nets.hero;
-const exit = exitNode(nets.hero);
-// The loose wire is drawn in the net's own units, so it stays tied to the exit node at any width.
-const [x, y] = nodes[exit]!;
+const text = 'El enlace puede estar incompleto o haber cambiado.';
 ---
-<Base title="Página no encontrada" description="El enlace puede estar incompleto o haber cambiado." noindex>
-  <div class="index lost wrap">
-    <section class="hero">
-      <div class="hero-title">
-        <h1>Esta página no existe</h1>
-        <p class="lede">El enlace puede estar incompleto o haber cambiado.</p>
-      </div>
-      <div class="net-wrap">
-        <div class="hero-net"><Net name="hero" respond flag pin={[exit]} /></div>
-        <svg class="loose" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
-          <path d={`M${x} ${y}l-35 35h-56q-20 0 -23 18`} />
-          <circle cx={x - 115} cy={y + 61} r="8" />
-        </svg>
-      </div>
-    </section>
-
-    {posts.length > 0 && (
-      <section class="onward" aria-labelledby="onward-t">
-        <h2 class="sec-k" id="onward-t"><span class="node" aria-hidden="true"></span>Puedes seguir por aquí</h2>
-        <ol class="entries">
-          {posts.map((p) => (
-            <li class="entry is-reached" data-hue={p.hue}>
-              <p class="d"><span class="node" aria-hidden="true"><span class="hue-dot"></span></span><time datetime={p.date}>{formatDateEs(p.date)}</time> · {p.minutes} min</p>
-              <a class="t" href={`/escritos/${p.slug}/`}>{p.title}</a>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )}
-  </div>
+<Base title="Página no encontrada" description={text} noindex>
+  <Lost title="Esta página no existe" text={text} />
 </Base>
-
-<style>
-  .lost .hero-title h1 { font-size: clamp(2.75rem, 14vw, 6.5rem); max-width: 6em; }
-  .loose { position: absolute; inset: 0; width: 100%; height: auto; overflow: visible; }
-  .loose path, .loose circle { fill: none; stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
-  .loose circle { fill: var(--bg); }
-  /* The line starts again: an open ring, then a station per post, drawn at full strength
-     because here it is a way on and not a measure of how far you have come. */
-  .onward { --indent: 1.75rem; }
-  .onward h2 { position: relative; margin: 0; padding: 0 0 .5rem var(--indent); line-height: 1.5rem; }
-  .onward h2 .node { left: calc(6px - var(--station-d) / 2); top: calc(.75rem - var(--station-d) / 2); }
-  .onward h2::before { content: ""; position: absolute; left: calc(6px - var(--track-w) / 2); top: .75rem; bottom: 0; width: var(--track-w); background: var(--fg); }
-  .lost .entry::before { background: var(--fg); opacity: 1; }
-  .lost .entry:last-child::before { bottom: auto; height: calc(var(--entry-pt) + .6125rem); }
-  @media (min-width: 900px) { .onward { --indent: 2.25rem; } }
-</style>
