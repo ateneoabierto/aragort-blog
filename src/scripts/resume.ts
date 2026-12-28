@@ -29,8 +29,10 @@ export function initResume(slug: string): void {
   write(store);
   const saved = store[slug];
 
-  // Offer to resume: only from the top of the page, not when a link points inside it.
-  if (saved && saved.i >= 2 && saved.i < paras.length && scrollY < 120 && !location.hash) {
+  // Offer to resume: only from the top of the page, not when a link points inside it. A
+  // quoted link (#:~:text=) is taken off the address, and only the navigation remembers it.
+  const quoted = performance.getEntriesByType?.('navigation')[0]?.name.includes(':~:text=');
+  if (saved && saved.i >= 2 && saved.i < paras.length && scrollY < 120 && !location.hash && !quoted) {
     const box = document.createElement('div');
     box.className = 'resume';
     box.setAttribute('role', 'region');

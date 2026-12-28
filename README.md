@@ -51,6 +51,10 @@ A post is **v1 when published**. Each commit to its file **after the filename da
 **Dokploy must build with full git history.** In a shallow clone (depth 1, the usual CI default), or with no git at all, the history is incomplete. The site then shows **no version line at all**, never a wrong number. For the deploy step: set the Dokploy application's clone to full depth, or run `git fetch --unshallow` before `npm run build`. The Docker build keeps `.git` in its context for this reason (see `.dockerignore`) and installs `git` in the build stage.
 
 
+### Sharing, quoting and paper
+
+"Este texto", after the last line, offers Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each button is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
+
 ### A hue per post
 
 Each post owns one of the three colours of the Venezuelan flag, in the order they appear on it: `amarillo`, `azul`, `rojo`. They are muted to the page's palette — a quiet reference, not a flag drawn on the screen. Set one with `hue:` in the frontmatter, or leave it out: it is then assigned from the slug by a hash (`src/lib/hue.ts`), stable across builds and independent of post order. The order never shuffles.
@@ -87,13 +91,13 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 Each setting is one `data-*` attribute on `<html>`, applied before first paint by an inline script generated from `src/lib/settings.ts`, and stored in `localStorage` (`aragort-lectura`).
 
 **Motion** is functional, 120 to 360ms, and off under `prefers-reduced-motion` or the panel's "Reducir movimiento". The large nets (landing, Sobre mí, 404) are objects: a folded sheet of wire that hangs still and moves only for a reason. It sways once on arrival, turns toward the text you are on, and gives way under the cursor or a finger, each wire pulling the ones it is joined to. `src/lib/net3d.ts` holds the geometry and the wire, `src/scripts/netlive.ts` the loop: 30fps while something moves, none at rest. The header and footer marks and a post's rail never move. All of it is off under reduced motion (OS or Ajustes):
-- Moving between pages uses cross-document View Transitions, CSS only. The old page is gone in 120ms and the new one rises 6px in over 280ms from 60ms. Only the small hue dot is paired by slug between the landing entry and post; titles, nets and the nav tab do not travel. Same-origin pages are prerendered on hover or focus (Chromium).
+- Moving between pages uses cross-document View Transitions with a direction: forward into a text, back out of it (`src/lib/direction.ts` sets it, `global.css` draws it). Only the small hue dot is paired by slug between the landing entry and post; the header holds still, and titles and nets do not travel. `@view-transition` is inline in `Base.astro` on purpose: from the stylesheet, Chrome lost about half of the transitions.
 - On the index, hovering or focusing an entry lights its own region of the net (`regionsFor` in `src/lib/netpath.ts`: the entry's route, assigned oldest post first so sections never move, grown with the nodes one wire away from its own node). A wire lights once both of its nodes are lit, so regions knit together and the net fills as posts accumulate — about a quarter of it for one post, four fifths for six. Light is only ever added, never taken away; the lit trail recolours to the current entry's hue. On a phone, the entry in the middle of the screen does, in a sticky net band.
 - On a post, the rail lights node by node as you read and gives the light back when you scroll up, so it always answers where you are, like the chapter dot and the time left. A compact bar with the time left appears on scroll-up, and footnote markers draw a wire to their margin note (on a phone, a tap opens the note at the bottom).
 - At the end of a post, the net completes with one pulse and "Sigue leyendo" fades in with the next post.
 - "Sigue donde quedaste" offers to jump back to the last paragraph read. It is stored on the device only and forgotten after 30 days.
 
-**Buscar.** A box between the hero and the list, hard against its right edge and clear of the net, narrows the list as you type, over the title, description, the three ideas and date the landing already shows — accent- and case-insensitive, Escape to clear (`src/scripts/filter.ts`). It is built in JS, so it never appears without something to drive it, and it ships no search index: post bodies are not searched.
+**Buscar.** A box between the hero and the list (while something is typed, the introduction steps aside), hard against its right edge and clear of the net, narrows the list as you type, over the title, description, the three ideas and date the landing already shows — accent- and case-insensitive, Escape to clear (`src/scripts/filter.ts`). It is built in JS, so it never appears without something to drive it, and it ships no search index: post bodies are not searched.
 
 **Preview.** `node scripts/preview.mjs` writes `preview/`, a small multi-page build with relative links that works from any subpath. It includes the labelled test posts in `tests/fixtures/posts` so hues and navigation can be judged; add `--real` for real content only.
 
@@ -112,6 +116,30 @@ npm test          # vitest
 ```
 
 Requires Node 22.12 or later. After changing a Markdown plugin (`src/lib/rehype-*.ts`), delete `node_modules/.astro`: Astro caches rendered posts and does not notice plugin changes. Markdown uses Astro's `unified()` processor (remark/rehype) rather than the default Sätteri pipeline, because the margin-note plugin is a standard rehype plugin.
+
+## Search engines and the browser
+
+`src/lib/schema.ts` says what each page is as JSON-LD (the site, the profile, each post with its dates, author and licence), and `Base.astro` adds the site's name for shared links. No address is in it. The browser's own bar takes the page colour of the theme in use (`THEME_BG` in `src/lib/settings.ts`).
+
+## The local copy
+
+After a first visit the site is kept on the reader's device by a service worker, `/sw.js`: pages open without waiting for the network and can be read with no signal. `src/lib/offline.ts` writes it at the end of the build from `src/sw/sw.js`, with the list of what to keep: the pages, the 20 newest posts, the scripts and styles they load, the default fonts and the card's contact files. The typefaces of Ajustes are kept once picked.
+
+- **Inside the site** a page opens from the copy. **Arriving from outside**, or reloading, asks the network first and falls back to the copy after 1.5 seconds, so a new post is there on arrival.
+- **Publishing** needs nothing extra. Every page asks for `/sw.js`; when its list has changed, only the files that changed are downloaded, and the next page opened is the new one.
+- **Every file is checked against its SHA-256** before it is kept, so a Wi-Fi login page or a CDN challenge can never be stored as a page of the site. If the CDN ever rewrites the HTML, the copy simply never installs and the site works as if it had none.
+- With the browser's data saver on, only the offline page and the shared files are downloaded ahead.
+- **To turn it off**, removing the file is not enough: devices that have it keep it. Publish a `/sw.js` that deletes its caches and unregisters itself:
+
+  ```js
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', (e) => e.waitUntil((async () => {
+    for (const k of await caches.keys()) await caches.delete(k);
+    await self.registration.unregister();
+  })()));
+  ```
+
+It does not run in `npm run dev`, nor in the preview.
 
 ## The net
 

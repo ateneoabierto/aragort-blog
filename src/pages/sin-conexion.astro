@@ -1,0 +1,10 @@
+---
+/* What the service worker shows (src/sw/sw.js) with no signal, for a page that is not on the device. */
+import Base from '../layouts/Base.astro';
+import Lost from '../components/Lost.astro';
+
+const text = 'Esta página no está guardada en tu dispositivo. Vuelve a intentarlo cuando tengas señal.';
+---
+<Base title="Sin conexión" description={text} noindex>
+  <Lost title="Estás sin conexión" text={text} />
+</Base>

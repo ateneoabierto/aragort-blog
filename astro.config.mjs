@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
+import offline from './src/lib/offline.ts';
 import { markdownOptions, rehypePlugins } from './src/lib/markdown-plugins.ts';
 
 export default defineConfig({
@@ -12,7 +13,7 @@ export default defineConfig({
   cacheDir: process.env.ARAGORT_POSTS_DIR ? './node_modules/.astro-fixtures' : './node_modules/.astro',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/lector') && !page.includes('/card') && !page.includes('/tarjeta') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lector') && !page.includes('/card') && !page.includes('/tarjeta') && !page.includes('/sin-conexion') }), offline()],
   markdown: {
     // unified (remark/rehype) instead of the default Sätteri pipeline, for the
     // standard rehype plugin API: footnotes become margin notes.

@@ -3,9 +3,10 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AboutDrawer from '../components/AboutDrawer.astro';
-import { headScript } from '../lib/settings';
+import { headScript, THEME_BG } from '../lib/settings';
+import { jsonLd, SITE_NAME } from '../lib/schema';
 import { hueScript } from '../lib/lasthue';
-
+import { directionScript } from '../lib/direction';
 
 interface Props {
   title: string;
@@ -24,10 +25,12 @@ interface Props {
   lang?: string;
   /** A page of its own, without the site's header, footer and panels (the business card). */
   bare?: boolean;
+  /** What the page is, for search engines (src/lib/schema.ts). */
+  schema?: object;
   /** On a post: its title, for the header while reading. */
   postTitle?: string;
 }
-const { title, description = 'Escritos de David Aragort.', current, ogImage, ogAlt, type = 'website', hue, minutes, postTitle, progress, noindex, lang = 'es', bare = false } = Astro.props;
+const { title, description = 'Escritos de David Aragort.', current, ogImage, ogAlt, type = 'website', hue, minutes, postTitle, progress, noindex, lang = 'es', bare = false, schema } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort`;
 ---
@@ -37,6 +40,12 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
+  <!-- The browser's own bar takes the page's colour; the script below follows a chosen theme. -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content={THEME_BG.light} />
+  <meta name="theme-color" media="not (prefers-color-scheme: light)" content={THEME_BG.dark} />
+  <!-- In the page and not in global.css: Chrome may reveal a page before its stylesheet has
+       been applied, and without this rule at that moment there is no transition. -->
+  <style is:inline>@view-transition{navigation:auto}</style>
   <title>{pageTitle}</title>
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -49,7 +58,8 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:locale" content="es_VE" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_VE'} />
   {ogImage && (
     <>
       <meta property="og:image" content={new URL(ogImage, Astro.site)} />
@@ -67,8 +77,11 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
   {!hue && <script is:inline set:html={hueScript()} />}
   <!-- JS-only controls take their final layout before first paint (no layout shift). -->
   <script is:inline>document.documentElement.classList.add('js')</script>
+  <!-- Which way the next page comes in. It has to run before the first frame. -->
+  <script is:inline set:html={directionScript()} />
   <!-- Prerender same-origin pages on hover, pointerdown or focus (Chromium). Other browsers ignore it. -->
   <script type="speculationrules" is:inline set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.md' } }, { not: { href_matches: '/rss.xml' } }] }, eagerness: 'moderate' }] })} />
+  {schema && <script type="application/ld+json" is:inline set:html={jsonLd(schema)} />}
   <slot name="head" />
 </head>
 <body>
@@ -91,6 +104,12 @@ const pageTitle = title === 'David Aragort' ? title : `${title} · David Aragort
     initDrawer();
     initMail();
     whenActive(initNetLive);
+    // The local copy (src/sw/sw.js), once the page has everything it needs for itself.
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) whenActive(() => {
+      // Browsers look for a new build in their own time; ask, so a correction is one page away.
+      const keep = () => { navigator.serviceWorker.register('/sw.js').then((r) => r.active && r.update()).catch(() => {}); };
+      if (document.readyState === 'complete') keep(); else addEventListener('load', keep, { once: true });
+    });
   </script>
 </body>
 </html>

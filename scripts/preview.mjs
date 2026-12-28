@@ -28,8 +28,9 @@ const env = { ...process.env };
 if (!real) env.ARAGORT_POSTS_DIR = 'tests/fixtures/posts';
 execFileSync('npx', ['astro', 'build', '--outDir', build], { cwd: root, env, stdio: 'inherit' });
 
-// Keep the pages and what they load. Feeds, sitemap and OG images are not part of the preview.
-const keep = (rel) => !/^(og\/|sitemap|robots\.txt$|rss\.xml$)/.test(rel);
+// Keep the pages and what they load. Feeds, sitemap, OG images and the local copy (sw.js,
+// which only works at the root of a site) are not part of the preview.
+const keep = (rel) => !/^(og\/|sw\.js$|sitemap|robots\.txt$|rss\.xml$)/.test(rel);
 const files = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {

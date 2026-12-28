@@ -35,6 +35,8 @@ export function scriptHashes(files, read = (f) => readFileSync(f, 'utf8')) {
   for (const file of files) {
     for (const m of read(file).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
       if (/\ssrc\s*=/i.test(m[1])) continue;
+      // Data, not a script: the browser never runs it, so the policy does not cover it.
+      if (/type="application\/ld\+json"/i.test(m[1])) continue;
       hashes.add(`sha256-${createHash('sha256').update(m[2]).digest('base64')}`);
     }
   }

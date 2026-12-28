@@ -164,7 +164,9 @@ a { color: inherit; }
 .mail::after { content: ""; position: absolute; inset: -12px -4px; } /* the finger's target */
 .mail:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
 /* External links: the arrow is glued to the last word and never underlined. */
-.ext-tail { white-space: nowrap; }
+/* Its hidden words are anchored here, not at the top of the page: a quoted link that opens on
+   a stretch with one inside would otherwise scroll to the middle of that whole distance. */
+.ext-tail { position: relative; white-space: nowrap; }
 .ext-arrow { display: inline-block; margin-left: .12em; font-size: .72em; vertical-align: .35em; font-weight: 600; text-decoration: none; }
 .skip { position: absolute; left: var(--gutter); top: -3rem; background: var(--fg); color: var(--bg); padding: .5rem .8rem; z-index: 20; }
 .skip:focus { top: .5rem; }
@@ -182,10 +184,9 @@ a { color: inherit; }
 
 /* The net, after Gego's Reticulárea: thin wires and hollow nodes. The large nets carry the
    flag's three bands by height; the small mark carries its connected flag path instead. */
-/* Quién escribe: the same block ends the landing and every post (Signature.astro) -- a
-   rule, a small label, the name and the way through to "Sobre mí". The rule runs to the
-   end of the sentence's measure; --who-indent is the landing's gutter for the thread. */
-.who { position: relative; max-width: calc(var(--who-indent, 0px) + 44rem); margin: 2.5rem 0 0; padding: 1.5rem 0 0 var(--who-indent, 0px); border-top: 1px solid var(--rule); color: var(--fg-2); font-size: 1rem; line-height: 1.5; }
+/* Quién escribe, at the end of every post (Signature.astro): a rule, a small label, the
+   name and the way through to "Sobre mí". */
+.who { position: relative; max-width: 44rem; margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); color: var(--fg-2); font-size: 1rem; line-height: 1.5; }
 /* The label every closing section opens with, so each one says what it is. */
 .who-k, .sec-k { margin: 0 0 .9rem; font: 600 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-2); }
 .who-name { margin: 0 0 .75rem; color: var(--fg); font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); line-height: 1; letter-spacing: -.035em; }
@@ -240,17 +241,22 @@ a { color: inherit; }
 /* The rail is painted as you read (reading.ts), each part easing into its colour. */
 .net.live :is(line, circle) { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
 
-/* Moving between pages: cross-document View Transitions, CSS only.
-   Titles and nets stay on their own pages instead of flying as scaled snapshots. The
-   landing and post keep only the small hue dot paired by slug. The pages fade through: the
-   old one is gone in the first 120ms, and the new one rises 6px in over the page
-   duration from 60ms, so two pages of large type never sit on top of each other. */
-@view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: var(--dur-page); animation-timing-function: var(--ease); }
-::view-transition-old(root) { animation: 120ms var(--ease) both vt-out; }
-::view-transition-new(root) { animation: var(--dur-page) var(--ease) 60ms both vt-rise-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-rise-in { from { opacity: 0; transform: translateY(6px); } }
+/* Moving between pages: cross-document View Transitions, with a direction. Going into a text
+   the old page gives way to the left and the new one comes in from the right; going back it
+   is the other way round (src/lib/direction.ts sets the type). It is a few pixels, not a
+   screen: enough to say where you went. The header does not move, because it is the same
+   one, and only the hue dot travels, paired by slug. Base.astro turns it on. */
+:root { --vt-side: 1; }
+:root:active-view-transition-type(back) { --vt-side: -1; }
+.site { view-transition-name: site; }
+::view-transition { background: var(--bg); }
+::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: var(--ease); }
+::view-transition-old(root) { animation: 110ms var(--ease) both vt-out; }
+::view-transition-new(root) { animation: 240ms var(--ease) 30ms both vt-in; }
+::view-transition-old(site) { display: none; }
+::view-transition-new(site) { animation: none; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--vt-side) * -20px)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--vt-side) * 36px)); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -279,22 +285,23 @@ main:focus { outline: none; }
 .site .tick[hidden] { display: none; }
 /* The label: number and title, under the line, in the panel's chrome so it reads as a
    thing that opened rather than as text lying on the page. */
-.site .tick .tt { position: absolute; top: 15px; left: 50%; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.site .tick .tt { position: absolute; top: 15px; left: calc(50% + var(--tt-shift, 0px)); transform: translateX(-50%) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .site .tick[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
 .site .tick[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
 .site .tick[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }
 .site .tick .tt b { flex: none; font: 600 .75rem/1.2 var(--mono); color: var(--hue); }
-.site .tick:focus-visible .tt, .site .tick.is-open .tt, .site .tick.is-scrubbing .tt { opacity: 1; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(0); }
+.site .tick:focus-visible .tt, .site .tick.is-open .tt, .site .tick.is-scrubbing .tt { opacity: 1; transform: translateX(-50%) translateY(0); }
 .site .tick:focus-visible i, .site .tick.is-open i, .site .tick.is-scrubbing i { background: var(--hue-ui); transform: scaleY(1.375); }
 /* A touch screen keeps :hover on the last notch pressed -- and on the captured notch for a
    whole drag -- so hover opens a label only where a pointer can actually hover. */
 @media (hover: hover) {
-  .site .tick:hover .tt { opacity: 1; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(0); }
+  .site .tick:hover .tt { opacity: 1; transform: translateX(-50%) translateY(0); }
   .site .tick:hover i { background: var(--hue-ui); transform: scaleY(1.375); }
 }
 /* A label near either edge would hang off the screen if it stayed centred. reading.ts
    measures it and sets --tt-shift: the pixels needed to pull it back inside the gutter,
-   0 for every label that already fits. Anchoring to the tick instead of to the viewport
+   0 for every label that already fits. It moves `left`, which has no transition: in the
+   transform it eased in, and the page scrolled sideways until it arrived. Anchoring to the tick instead of to the viewport
    was the old bug -- `left: var(--gutter)` is relative to the tick, so it only landed on
    the screen gutter for a tick that was already at the edge. */
 @media (max-width: 999.98px) {
@@ -303,4 +310,15 @@ main:focus { outline: none; }
 /* Desktop reads its progress off the rail, so the header's line and its notches go. */
 @media (min-width: 1000px) {
   .site .ticks { display: none; }
+}
+
+/* On paper every page is dark ink on white, whatever theme it is being read in. */
+@media print {
+  @page { margin: 18mm 18mm 20mm; @bottom-right { content: counter(page); font: 9pt "Geist", sans-serif; color: #5a5f66; } }
+  :root, :root:not([data-theme]), :root[data-theme] {
+    --bg: #ffffff; --panel: #ffffff; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #c9c7c0; --net: #15171a;
+    --h-amarillo: #8b6114; --h-azul: #2e5c9c; --h-rojo: #b23a35; --hu-amarillo: #a86f10; --hu-azul: #2464be; --hu-rojo: #c63a29;
+    color-scheme: light;
+  }
+  .site, .site-foot, .skip, .to-top, dialog, .ext-arrow { display: none !important; }
 }

@@ -26,6 +26,9 @@ export const SCHEMA = {
 /** What each size step is, in per cent: the same steps as --scale in global.css. */
 export const SIZE_PERCENT: Record<string, number> = { 1: 90, 2: 95, 3: 100, 4: 112, 5: 125 };
 
+/** Each theme's page colour (--bg in global.css), for the browser's own bar. */
+export const THEME_BG = { dark: '#000000', light: '#f7f6f2', sepia: '#f3ead6', contrast: '#000000' } as const;
+
 export type Key = keyof typeof SCHEMA;
 export type Settings = { [K in Key]: (typeof SCHEMA)[K]['values'][number] };
 
@@ -81,5 +84,6 @@ export function headScript(): string {
   );
   return `(function(){try{var T=${JSON.stringify(table)},d=document.documentElement,r=localStorage.getItem(${JSON.stringify(STORAGE_KEY)}),o={};` +
     `if(r){o=JSON.parse(r)||{}}else{var l=localStorage.getItem(${JSON.stringify(LEGACY_THEME_KEY)});if(l)o.theme=l}` +
-    `for(var k in T){var v=o[k],t=T[k];if(typeof v==='string'&&t[1].indexOf(v)>-1&&v!==t[2])d.setAttribute(t[0],v)}}catch(e){}})();`;
+    `for(var k in T){var v=o[k],t=T[k];if(typeof v==='string'&&t[1].indexOf(v)>-1&&v!==t[2])d.setAttribute(t[0],v)}` +
+    `var c=${JSON.stringify(THEME_BG)}[o.theme];if(c)document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})}catch(e){}})();`;
 }

@@ -45,7 +45,7 @@
 /* A filtered list closes the gaps the hidden entries leave. */
 .entries.is-filtered .entry { --entry-pt: .6rem; padding-top: .6rem; }
 
-/* Entry segments meet edge to edge, and the last one carries on to "Quién escribe". */
+/* Entry segments meet edge to edge. */
 .entries { --list-indent: 1.75rem; position: relative; list-style: none; margin: 0; padding: 0 0 0 var(--list-indent); }
 .entry { --entry-pt: .85rem; position: relative; display: grid; gap: .2rem; padding: .85rem 0 1.25rem; }
 .entry::before { content: ""; position: absolute; z-index: -1; left: calc(6px - var(--list-indent) - var(--track-w) / 2); top: 0; bottom: 0; width: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
@@ -57,19 +57,22 @@
 .entry.is-reached .node { border-color: var(--hue-ui); }
 /* Passing a node: one short pulse, never from nothing. */
 @keyframes node-pass { 50% { transform: scale(1.15); } }
-.entry .node.pulse, .who .node.pulse { animation: node-pass var(--dur-draw) var(--ease) 1; }
-/* Quién escribe is the thread's last stop. The track crosses the gap above it and ends in
-   a station on its rule, with the transverse terminal bar under the station disc. Both
-   rest in the net colour and turn to full --fg when reached (netnav.ts). The bar sits
-   over the aside's own border-top (z 0) and the disc over the bar (z 1). The station's
-   centre is the site's amarillo, not a post hue: it belongs to no post. */
-.index .who { --who-indent: 1.75rem; }
-.index .who::before { content: ""; position: absolute; z-index: -1; left: calc(6px - var(--track-w) / 2); bottom: 100%; height: calc(2.5rem + 1px); width: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
-.index .who::after { content: ""; position: absolute; z-index: 0; left: calc(6px - var(--station-d)); top: calc(-.5px - var(--track-w) / 2); width: calc(2 * var(--station-d)); height: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
-.index .who.is-reached::after { background: var(--fg); opacity: 1; }
-.who .node { z-index: 1; left: calc(6px - var(--station-d) / 2); top: calc(-.5px - var(--station-d) / 2); width: var(--station-d); height: var(--station-d); }
-.who .node .hue-dot { background: var(--hu-amarillo); }
-.who.is-reached .node { border-color: var(--hu-amarillo); }
+.entry .node.pulse { animation: node-pass var(--dur-draw) var(--ease) 1; }
+/* The thread ends at the last text on show: its line stops at that station, over a
+   transverse bar twice as wide as the disc. The bar rests in the net colour and turns to
+   full --fg when the station is reached. */
+.entry { --at: calc(var(--entry-pt) + .6125rem); } /* the station's centre: half a date line down */
+.entry:not(:has(~ .entry:not([hidden]))):not(.intro)::before { bottom: auto; height: var(--at); }
+.entry:not(:has(~ .entry:not([hidden]))):not(.intro)::after { content: ""; position: absolute; left: calc(6px - var(--list-indent) - var(--station-d)); top: calc(var(--at) - var(--track-w) / 2); width: calc(2 * var(--station-d)); height: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
+.entry.is-reached::after { background: var(--fg) !important; opacity: 1 !important; }
+/* The first station: who writes. Its centre is the site's amarillo, not a post's hue. */
+.entries ol { list-style: none; margin: 0; padding: 0; }
+.entry.intro { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); padding-bottom: 1.5rem; }
+.intro .sec-k { position: relative; margin: 0; line-height: 1.225rem; }
+.intro p { max-width: 34em; margin: .35rem 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--fg-2); }
+.intro b { font-weight: 600; color: var(--fg); }
+.intro a { color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.intro a:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
 .entry .d { position: relative; font-size: .875rem; color: var(--fg-2); margin: 0; line-height: 1.4; }
 .entry .t { font-family: var(--display); font-weight: var(--title-weight); font-size: clamp(1.6rem, 6.4vw, 2.6rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-decoration: none; }
 .entry .t:hover { text-decoration: underline; text-decoration-color: var(--hue-ui); text-decoration-thickness: 2px; text-underline-offset: .12em; }
@@ -87,7 +90,7 @@
 /* Desktop: its own composition. Two columns: title and lede left, the net right at
    fuller strength; the thread runs down the left column and the wire crosses to it. */
 @media (min-width: 900px) {
-  .index { padding-top: 4rem; overflow-x: visible; }
+  .index { padding-top: 1.5rem; overflow-x: visible; }
   /* The title column is as wide as the title; the net takes the rest. */
   .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3rem; align-items: end; padding: 3rem 0 7.5rem; min-height: 0; }
   .hero-title h1 { font-size: clamp(5rem, 9vw, 9rem); }
@@ -133,7 +136,8 @@
   .entry.feature .more { grid-column: 2; justify-self: end; margin-top: .9rem; }
 }
 @media (min-width: 900px) {
-  .index .who { --who-indent: 2.25rem; }
+  .entry.intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 2.25rem; }
+  .intro p { font-size: 1.1875rem; }
   /* Desktop: each post is two columns under its date -- title and description on the
      left, the three ideas and "Leer" on the right behind a 1px rule -- so the list uses
      the width instead of hugging the thread. */

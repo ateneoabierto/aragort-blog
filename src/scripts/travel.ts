@@ -171,8 +171,8 @@ function outline(path: TravelPath, trackW: number): string {
   return [...left, ...right].map(fmt).join('') + 'Z';
 }
 
-/** `terminal`, when given, is where the route ends (the landing's "Quién escribe" station);
- *  without it the route ends at the last visible station. `stations` names the list's
+/** `terminal`, when given, is where the route ends (the contacts on Sobre mí); without it the
+ *  route ends at the last visible station. `stations` names the list's
  *  items and their station nodes: the landing's entries by default, Sobre mí's paragraphs. */
 export function mountTravel(
   root: HTMLElement, list: HTMLElement, exit: SVGCircleElement, terminal?: Element | null,
