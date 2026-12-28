@@ -57,12 +57,16 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown, ex
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 /** A 1200x630 card: the net mark, a title, an optional line under it, and the site. */
-export async function renderOgImage(title: string, subtitle?: string): Promise<Uint8Array<ArrayBuffer>> {
+export const renderOgImage = async (title: string, subtitle?: string): Promise<Uint8Array<ArrayBuffer>> =>
+  new Uint8Array((await drawOgImage(title, subtitle)).asPng());
+
+/** The card as pixels, so a test can see that nothing fell off its edge. */
+export async function drawOgImage(title: string, subtitle?: string) {
   const { bold, regular } = await loadFonts();
   const mark = `data:image/svg+xml;base64,${Buffer.from(markSvg()).toString('base64')}`;
   const size = title.length > 60 ? 84 : title.length > 36 ? 104 : 124;
   const tree = el('div', {
-    width: 1200, height: 630, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+    boxSizing: 'border-box', width: 1200, height: 630, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
     background: DARK.bg, color: DARK.fg, padding: '64px 80px',
   }, [
     el('img', { width: 160, height: 120 }, undefined, { src: mark, width: 160, height: 120 }),
@@ -82,5 +86,5 @@ export async function renderOgImage(title: string, subtitle?: string): Promise<U
       { name: 'Geist', data: regular, weight: 400, style: 'normal' },
     ],
   });
-  return new Uint8Array(new Resvg(svg, { fitTo: { mode: 'width', value: OG_SIZE.width } }).render().asPng());
+  return new Resvg(svg, { fitTo: { mode: 'width', value: OG_SIZE.width } }).render();
 }

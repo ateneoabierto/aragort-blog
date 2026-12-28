@@ -30,8 +30,14 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/hast": "^3.0.5",
     "happy-dom": "^21.0.4",
-    "satori": "^0.35.1",
+    "satori": "^0.67.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
