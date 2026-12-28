@@ -8,4 +8,4 @@ const head = cut === -1 ? '' : text.slice(0, cut + 1);
 const last = text.slice(cut + 1);
 const rels = ['noopener', 'noreferrer', ...(rel ? [rel] : [])].join(' ');
 ---
-<a href={href} target="_blank" rel={rels} class="ext"><Fragment set:html={head} /><span class="ext-tail"><Fragment set:html={last} /><span class="ext-arrow" aria-hidden="true">↗</span></span><span class="visually-hidden"> (abre en otra pestaña)</span></a>
+<a href={href} target="_blank" rel={rels} class="ext"><Fragment set:html={head} /><span class="ext-tail"><Fragment set:html={last} /><span class="ext-arrow" aria-hidden="true">↗</span><span class="visually-hidden"> (abre en otra pestaña)</span></span></a>

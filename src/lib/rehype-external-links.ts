@@ -56,7 +56,17 @@ function mark(a: Element): void {
   } else if (last) {
     kids.splice(-1, 1, h('span', { className: ['ext-tail'] }, [last, arrow]));
   } else return;
-  kids.push(h('span', { className: ['visually-hidden'] }, [{ type: 'text', value: ' (abre en otra pestaña)' }]));
+  // Inside the tail, which holds on to it (global.css) and never breaks across lines.
+  tailOf(a)!.children.push(h('span', { className: ['visually-hidden'] }, [{ type: 'text', value: ' (abre en otra pestaña)' }]));
+}
+
+function tailOf(el: Element): Element | undefined {
+  for (const child of el.children) {
+    if (child.type !== 'element') continue;
+    const found = Array.isArray(child.properties.className) && child.properties.className.includes('ext-tail') ? child : tailOf(child);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 function walk(node: Root | Element): void {
