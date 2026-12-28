@@ -5,8 +5,8 @@ import { getPosts } from '../lib/collection';
 import { formatDateEs } from '../lib/posts';
 import { nets } from '../assets/net/geometry';
 import { exitNode, exitPath, regionOf, routeTable } from '../lib/netpath';
-import Signature from '../components/Signature.astro';
-import { LEDE } from '../lib/site';
+import { LEDE, WHO } from '../lib/site';
+import { website } from '../lib/schema';
 import { hasSearch } from '../lib/search';
 import '../styles/track.css';
 import '../styles/index.css';
@@ -19,7 +19,7 @@ const oldest = [...posts].reverse();
 const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
   .map(({ route, own }, i) => [oldest[i]!.slug, { own, region: regionOf(nets.hero, route, own).join(',') }]));
 ---
-<Base title="David Aragort" description={LEDE} current="escritos" ogImage="/og/index.png" ogAlt={`David Aragort: ${LEDE}`}>
+<Base title="David Aragort" description={LEDE} current="escritos" ogImage="/og/index.png" ogAlt={`David Aragort: ${LEDE}`} schema={website(LEDE)}>
   <div class="index wrap" data-netnav-root data-search={searchEnabled ? '' : undefined}>
     <section class="hero">
       <div class="hero-title">
@@ -31,11 +31,16 @@ const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
       </div>
     </section>
 
-    {posts.length === 0 ? (
-      <p class="empty">Todavía no hay escritos publicados.</p>
-    ) : (
-      <>
-        <ol class="entries" data-thread>
+    <div class="entries" data-thread>
+      <!-- The first station: who is speaking, before what he says. -->
+      <section class="entry intro" aria-labelledby="who-k">
+        <h2 class="sec-k" id="who-k"><span class="node" aria-hidden="true"><span class="hue-dot"></span></span>Quién escribe</h2>
+        <p><b>David Aragort.</b> {WHO} <a href="/sobre-mi/">Sobre mí</a></p>
+      </section>
+      {posts.length === 0 ? (
+        <p class="empty">Todavía no hay escritos publicados.</p>
+      ) : (
+        <ol>
           {posts.map((p) => (
               <li class:list={['entry', 'feature', { draft: p.draft }]} data-hue={p.hue} data-region={regions.get(p.slug)!.region} data-own={regions.get(p.slug)!.own}>
                 <p class="d"><span class="node" aria-hidden="true"><span class="hue-dot" style={`view-transition-name: dot-${p.slug}`}></span></span><time datetime={p.date}>{formatDateEs(p.date)}</time></p>
@@ -51,9 +56,8 @@ const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
               </li>
           ))}
         </ol>
-        <Signature stop />
-      </>
-    )}
+      )}
+    </div>
   </div>
 </Base>
 

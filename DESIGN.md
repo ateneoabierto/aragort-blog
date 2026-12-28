@@ -274,11 +274,12 @@ decoration that means nothing.
   as a transit diagram: every segment horizontal, vertical or 45°, every bend one radius
   (16px; 24px from 900px), and no horizontal run shorter than four radii. Each date hangs from it on a 14px station (18px from 900px): a
   page-colour disc, neutral ring and persistent dot in the post's hue, centered on the date
-  line. The static rail and stations remain without JS. The track runs past the last
-  visible post and ends at a station on the "quién escribe" rule; its horizontal terminal
-  bar sits under that disc and shows on either side of the ring. The bar rests in the
-  low-alpha net colour and turns to full `--fg` when reached. The terminal station's centre
-  is the site's amarillo, not a post hue.
+  line. The static rail and stations remain without JS. The first station is
+  "Quién escribe": the name and one sentence, with the way to "Sobre mí", so a first visit
+  knows who is speaking before the first title. Its centre is the site's amarillo, not a post
+  hue. The track ends at the last visible post's station, over a horizontal terminal bar that
+  shows on either side of the ring; it rests in the low-alpha net colour and turns to full
+  `--fg` when reached.
 - **Buscar:** only when there are at least eight published posts, one box sits between the
   hero and the list, hard against its right edge and below the net's reach on every width,
   so it never sits on a node or a wire; on phones its inline-start is inset to clear the
@@ -298,10 +299,7 @@ decoration that means nothing.
   "Leer · N min" on the right (5fr) behind a 1px `--rule`, with 5.5rem between posts.
   "Leer" is a plain post-hue link with a 1px 45% hue underline that becomes full hue and
   2px on hover or focus. It has no spur. Below 900px the two groups are transparent to the
-  entry's grid, so the phone list is unchanged. After the posts, a "quién escribe" strip carries the name, one
-  sentence and a link to Sobre mí without another mark; the footer keeps its independent
-  mark. The track ends on the strip's rule, the thread's last stop, and never runs into the
-  footer.
+  entry's grid, so the phone list is unchanged.
 - **Post:** a single column on a phone, with a progress hairline and a closed "En este
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
   the current one in the hue with a dot beside its node; hovering or focusing the rail opens
@@ -347,11 +345,10 @@ decoration that means nothing.
   Escape, the focus trap and the backdrop are the browser's; Back closes it too. Without JS
   the header's link goes to /sobre-mi/, which is still a real page for direct links,
   sharing and search.
-- **Quién escribe:** one block ends the landing and every post: a hairline `--rule` as wide
-  as the sentence's measure, a small mono "Quién escribe" label, the name in display type,
-  then the sentence and the way through to "Sobre mí". No mark on either page: the header
-  and footer carry it. On posts it sits flush with the text column; on the landing it
-  lines up with the post titles and carries the thread's terminal station on its rule.
+- **Quién escribe:** one block ends every post: a hairline `--rule` as wide as the
+  sentence's measure, a small mono "Quién escribe" label, the name in display type, then the
+  sentence and the way through to "Sobre mí". No mark: the header and footer carry it. The
+  landing says the same at its first station.
 - **The end of a post:** one section per thing, and each says what it is. "Notas", "Este
   texto" (Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
   share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
@@ -421,13 +418,10 @@ or Ajustes' "Reducir movimiento".
 - **Landing:** moving down the page travels the rounded route by arc length. It leaves the
   net as a 1px wire and settles at 2px down the gutter, which rests in `--net` at `--track-alpha`. Its fill is one `--fg` colour in every
   theme and holds at the furthest point reached; it runs through every visible station and
-  stops at the center of the "quién escribe" station, never past it. A horizontal bar,
-  twice the station diameter and beneath that disc, is the terminus: it rests with the
-  track and turns to full `--fg` when reached. A page too short
+  stops at the centre of the last, never past it. A horizontal bar, twice the station
+  diameter and beneath that disc, is the terminus. A page too short
   to scroll there counts as reached at its bottom. Passing a station pulses it once and
-  turns its ring to the post's hue; its centre dot keeps that hue visible at rest. Reaching
-  the terminal pulses the "quién escribe" station once, not a second time, turns its ring
-  amarillo and keeps the bar in `--fg`; resize and Buscar remeasure without unlighting what
+  turns its ring to the post's hue; its centre dot keeps that hue visible at rest. Resize and Buscar remeasure without unlighting what
   was reached.
   The reading line (65% of the viewport, as on a post) moves the fill; it has no separate
   marker. At rest the fill never stops short of the first station, so it never hangs

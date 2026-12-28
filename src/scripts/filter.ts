@@ -14,7 +14,8 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export function initFilter(): void {
   const index = document.querySelector<HTMLElement>('.index[data-search]');
   const list = document.querySelector<HTMLElement>('[data-thread]');
-  const entries = [...document.querySelectorAll<HTMLElement>('.entry')];
+  const entries = [...document.querySelectorAll<HTMLElement>('.entry:not(.intro)')];
+  const intro = document.querySelector<HTMLElement>('.intro');
   const hero = document.querySelector<HTMLElement>('.hero');
   if (!index || !list || !hero) return;
 
@@ -54,6 +55,8 @@ export function initFilter(): void {
       entry.hidden = !hit;
       if (hit) shown++;
     }
+    // What was asked for comes first: the introduction steps aside while searching.
+    if (intro) intro.hidden = Boolean(q);
     list.classList.toggle('is-filtered', Boolean(q));
     count.textContent = !q
       ? ''

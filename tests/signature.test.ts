@@ -13,9 +13,10 @@ it('signs every page without a mark: the header and footer carry it', () => {
   expect(footer).toContain('<Net name="mark" logo />');
 });
 
-it('puts the thread\'s terminal station only on the landing signature', () => {
-  expect(signature).toMatch(/const \{ stop = false \} = Astro\.props/);
-  expect(signature).toMatch(/\{stop && <span class="node" aria-hidden="true">/);
-  expect(landing).toContain('<Signature stop />');
+it('says who writes at the first station of the landing, and at the end of every post', () => {
+  const intro = landing.slice(landing.indexOf('<section class="entry intro"'), landing.indexOf('posts.length === 0'));
+  expect(intro).toMatch(/<h2 class="sec-k" id="who-k"><span class="node"/);
+  expect(intro).toMatch(/\{WHO\} <a href="\/sobre-mi\/">Sobre mí<\/a>/);
+  expect(landing).not.toContain('<Signature');
   expect(post).toContain('<Signature>');
 });

@@ -63,6 +63,6 @@ const [x, y] = nodes[exit]!;
   .onward h2 .node { left: calc(6px - var(--station-d) / 2); top: calc(.75rem - var(--station-d) / 2); }
   .onward h2::before { content: ""; position: absolute; left: calc(6px - var(--track-w) / 2); top: .75rem; bottom: 0; width: var(--track-w); background: var(--fg); }
   .lost .entry::before { background: var(--fg); opacity: 1; }
-  .lost .entry:last-child::before { bottom: auto; height: calc(var(--entry-pt) + .6125rem); }
+  .lost .entry::after { content: none; } /* it is a way on: no terminus */
   @media (min-width: 900px) { .onward { --indent: 2.25rem; } }
 </style>

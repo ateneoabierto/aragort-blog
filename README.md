@@ -97,7 +97,7 @@ Each setting is one `data-*` attribute on `<html>`, applied before first paint b
 - At the end of a post, the net completes with one pulse and "Sigue leyendo" fades in with the next post.
 - "Sigue donde quedaste" offers to jump back to the last paragraph read. It is stored on the device only and forgotten after 30 days.
 
-**Buscar.** A box between the hero and the list, hard against its right edge and clear of the net, narrows the list as you type, over the title, description, the three ideas and date the landing already shows — accent- and case-insensitive, Escape to clear (`src/scripts/filter.ts`). It is built in JS, so it never appears without something to drive it, and it ships no search index: post bodies are not searched.
+**Buscar.** A box between the hero and the list (while something is typed, the introduction steps aside), hard against its right edge and clear of the net, narrows the list as you type, over the title, description, the three ideas and date the landing already shows — accent- and case-insensitive, Escape to clear (`src/scripts/filter.ts`). It is built in JS, so it never appears without something to drive it, and it ships no search index: post bodies are not searched.
 
 **Preview.** `node scripts/preview.mjs` writes `preview/`, a small multi-page build with relative links that works from any subpath. It includes the labelled test posts in `tests/fixtures/posts` so hues and navigation can be judged; add `--real` for real content only.
 
@@ -116,6 +116,10 @@ npm test          # vitest
 ```
 
 Requires Node 22.12 or later. After changing a Markdown plugin (`src/lib/rehype-*.ts`), delete `node_modules/.astro`: Astro caches rendered posts and does not notice plugin changes. Markdown uses Astro's `unified()` processor (remark/rehype) rather than the default Sätteri pipeline, because the margin-note plugin is a standard rehype plugin.
+
+## Search engines and the browser
+
+`src/lib/schema.ts` says what each page is as JSON-LD (the site, the profile, each post with its dates, author and licence), and `Base.astro` adds the site's name for shared links. No address is in it. The browser's own bar takes the page colour of the theme in use (`THEME_BG` in `src/lib/settings.ts`).
 
 ## The local copy
 

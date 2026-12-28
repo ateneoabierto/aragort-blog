@@ -6,6 +6,7 @@ import {
   serializeSettings,
   SIZE_PERCENT,
   STORAGE_KEY,
+  THEME_BG,
   toAttributes,
   type Key,
   type Settings,
@@ -56,6 +57,9 @@ export function initSettingsPanel(): void {
       if (value === null) root.removeAttribute(attr);
       else root.setAttribute(attr, value);
     }
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      m.content = THEME_BG[state.theme === 'system' ? (m.media.startsWith('not') ? 'dark' : 'light') : state.theme];
+    });
     sync();
     document.dispatchEvent(new CustomEvent('ajustes:change'));
   };

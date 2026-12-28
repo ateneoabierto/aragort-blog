@@ -7,10 +7,8 @@
  * - passing an entry's node pulses it once and lights the entry's region of the net: its
  *   route through its own node to the exit, plus the nodes one wire away (data-region).
  *   The net only ever gains light, and a wire lights once both of its nodes are lit;
- * - the terminal is the station on "Quién escribe" after the list (the last visible
- *   station if there is none). Reaching it pulses that station once and lights the
- *   terminal bar. A page too short to scroll to it counts as reached at the bottom, or
- *   its last nodes could never light.
+ * - the first station is who writes; the terminal is the last text on show. A page too short
+ *   to scroll to it counts as reached at the bottom, or its last nodes could never light.
  * - at rest the fill never stops short of the first station, so it never hangs halfway
  *   between the net and the list. On the first landing of a session it arrives there:
  *   it draws from the exit to that station, which then passes as usual.
@@ -54,8 +52,7 @@ export function mountNetNav(): () => void {
   const lines = [...net.querySelectorAll<SVGLineElement>('line')];
   const exitCircle = circles[exit.at(-1) ?? 0];
   if (!exitCircle) return () => {};
-  const stop = root.querySelector<HTMLElement>('.who .node');
-  const travel = mountTravel(root, list, exitCircle, stop);
+  const travel = mountTravel(root, list, exitCircle);
 
   const offs: Array<() => void> = [];
   const on = (target: EventTarget, type: string, fn: EventListener, options?: AddEventListenerOptions) => {
@@ -95,7 +92,6 @@ export function mountNetNav(): () => void {
 
   let geo: TravelGeometry;
   const passed = new Set<HTMLElement>();
-  let ended = false;
   // While the arrival draws, the fill is held to it; undefined once it has arrived.
   let arrival: number | undefined;
 
@@ -115,18 +111,13 @@ export function mountNetNav(): () => void {
       if (!hovers) faceTo(n.entry);
       pulse(n.entry.querySelector('.node'));
     }
-    if (reach >= geo.end && !ended) {
-      ended = true;
-      if (stop) { stop.closest('.who')?.classList.add('is-reached'); pulse(stop); }
-    }
   };
 
-  // Layout resets reach; put it back at the furthest node already passed (or the end, once
-  // the terminal is lit), so a resize or a filter never unlights anything, then let the
-  // reading line take it from there.
+  // Layout resets reach; put it back at the furthest node already passed, so a resize or a
+  // filter never unlights anything, then let the reading line take it from there.
   const relayout = () => {
     geo = travel.layout();
-    travel.reach(ended ? geo.end : Math.max(geo.start, ...geo.nodes.filter((n) => passed.has(n.entry)).map((n) => n.y)));
+    travel.reach(Math.max(geo.start, ...geo.nodes.filter((n) => passed.has(n.entry)).map((n) => n.y)));
     tick();
   };
 

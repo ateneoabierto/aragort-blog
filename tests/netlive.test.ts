@@ -87,6 +87,6 @@ it('gives depth to the nets that are objects, and to no other', () => {
   expect(uses('src/components/Footer.astro')).toEqual([false]);
   expect(uses('src/pages/escritos/[slug].astro')).toEqual([false]);
   expect(uses('src/pages/index.astro')).toEqual([true]);
-  expect(uses('src/pages/404.astro')).toEqual([true]);
+  expect(uses('src/components/Lost.astro')).toEqual([true]);
   expect(uses('src/components/AboutContent.astro')).toEqual([true, true]);
 });

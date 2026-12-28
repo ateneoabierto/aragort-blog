@@ -10,6 +10,7 @@ import { formatDateEs } from '../../lib/posts';
 import { postVersion, versionLine } from '../../lib/versions';
 import { servedMarkdown } from '../../lib/raw';
 import { LICENCE } from '../../lib/licence';
+import { article } from '../../lib/schema';
 import '../../styles/post.css';
 
 export const getStaticPaths = (async () => {
@@ -28,11 +29,12 @@ const { post, next } = Astro.props;
 const { Content, headings } = await render(post.entry);
 // ## headings are chapters; the index appears from three on.
 const chapters = headings.filter((h) => h.depth === 2);
-const version = versionLine(postVersion(post.file, post.date));
+const history = postVersion(post.file, post.date);
+const version = versionLine(history);
 const source = await servedMarkdown(post.file, post.date.slice(0, 4));
 const filename = `${post.id}.md`;
 ---
-<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title}>
+<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title} schema={article(post, history?.edited ?? null)}>
   <article class="wrap post" data-slug={post.slug} data-minutes={post.minutes} data-has-rail-toc={chapters.length >= 3 ? '' : undefined}>
     <header class="post-head">
       <a class="back" href="/">← Escritos</a>
