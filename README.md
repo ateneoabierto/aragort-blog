@@ -34,15 +34,19 @@ Notes are standard Markdown footnotes, so the raw `.md` stays readable:
 [^ango]: [stephango.com/file-over-app](https://stephango.com/file-over-app)
 ```
 
-`src/lib/rehype-margin-notes.ts` turns each footnote into an `<aside class="note">` right after the paragraph that cites it. From 1100px wide it sits in the margin; below that it stays inline, under its paragraph.
+`src/lib/rehype-margin-notes.ts` turns each footnote into an `<aside class="note">` right after the paragraph that cites it. From 1100px wide it sits in the margin. Below that, tapping the number opens the note in a panel at the bottom (`src/scripts/note-panel.ts`), with the cited line still in sight and buttons to the previous and next note, so nothing interrupts the paragraphs. At every width a closed "Notas (n)" after the text lists them all, each number leading back to its place. Without JS the notes stay inline, under their paragraph.
 
 ### External links
 
 Links to other sites open in a new tab and carry a ↗; nothing to write in the Markdown.
 
+### Reading time
+
+Minutes are the body's words at 220 per minute. Footnotes are left out: a post with fifty references is not five minutes longer to read.
+
 ### Versions
 
-A post is **v1 when published**. Each commit to its file **after the filename date** adds one version; drafting commits on or before that date do not count. From v2 on the post shows `v<n> · editado <date>`, where the date is the last commit after publication. The history comes from `git log --follow`, so renaming the file to move the date keeps it.
+A post is **v1 when published**. Each commit to its file **after the filename date** adds one version; drafting commits on or before that date do not count. From v2 on the post ends with `Última edición: <date> (versión <n>)`, where the date is the last commit after publication. The history comes from `git log --follow`, so renaming the file to move the date keeps it.
 
 **Dokploy must build with full git history.** In a shallow clone (depth 1, the usual CI default), or with no git at all, the history is incomplete. The site then shows **no version line at all**, never a wrong number. For the deploy step: set the Dokploy application's clone to full depth, or run `git fetch --unshallow` before `npm run build`. The Docker build keeps `.git` in its context for this reason (see `.dockerignore`) and installs `git` in the build stage.
 
@@ -64,25 +68,29 @@ Each value is the colour used as text and UI in that theme: ratio on the page / 
 | rojo | `#b23a35` 5.47 / 5.01 | `#e0705e` 6.65 / 5.98 | `#a83731` 5.39 / 4.83 | `#e89a90` 9.46 / 8.3 |
 
 
+## The business card
+
+`/card/` (English) and `/tarjeta/` (Spanish) are the card a QR points to at events: their own page, without the site's header and footer, and not indexed. A tap turns the card over to show its QR. `src/lib/card.ts` is the one source for both pages and for the vCard each hands out; the QR codes are frozen in `src/assets/qr.ts` (`node scripts/generate-qr.mjs` after changing an address, needs `qrencode`).
+
+**Addresses are kept from harvesters**, here and across the site (`src/lib/mail.ts`, `Mail.astro`). The page spells them (`ateneo[at]aragort[dot]com`), the source holds them in two pieces, and a tap puts one together, writes it out and opens the mail app. Only the `.vcf` files carry it whole, since a saved contact needs it, and no page links them: the button builds the path.
+
 ## Reading settings, motion and the preview
 
-**Ajustes de lectura** (the "Aa Ajustes" button in the header) is a bottom sheet on phones and a popover on desktop. It offers:
-- primary preferences first: theme, text size and typeface;
-- text adjustments: line spacing, letter spacing and column width;
-- reading aids: highlighting the paragraph being read, underlining every link, and reducing motion;
-- the typeface choices are Sans (Geist), Serif (Newsreader), and Atkinson Hyperlegible; the additional families are downloaded only when chosen;
-- reading aloud on article pages, with a local Spanish voice only. The section stays visible when unavailable: its controls are disabled and the status distinguishes an unsupported browser (`Este navegador no admite la lectura en voz alta.`) from a device without a usable local Spanish voice (`No hay una voz local en español disponible en este dispositivo.`);
-- a separate reset control at the bottom returns every preference to its default.
+**Ajustes** (the "Aa Ajustes" button in the header) is a bottom sheet on phones, never taller than 58% of the screen so the text shows each change as it is made, and a popover on desktop. It offers:
+- first, theme (swatches in their own colours), text size (A− / A+ over five steps) and typeface: Sans (Geist), Serif (Newsreader) or Atkinson Hyperlegible, the last two downloaded only when chosen;
+- under "Más ajustes", line spacing, letter spacing and column width; highlighting the paragraph being read, underlining every link and reducing motion; and a reset for everything.
+
+**Escuchar** (beside "Capítulos" under a post's title; beside the date on desktop) reads the post aloud with a local Spanish voice only, and opens a small player at the bottom: previous and next sentence, pause, speed, close. It reads the headings and skips note numbers, notes and link decoration. When it cannot work, the player opens and says why: an unsupported browser (`Este navegador no admite la lectura en voz alta.`) or a device without a usable local Spanish voice (`No hay una voz local en español disponible en este dispositivo.`). Pausing cancels the sentence and playing says it again from its start, because on Android `speechSynthesis.pause()` ends the utterance.
 
 **Theme resolution:** the reader's saved choice first. With nothing saved, the OS preference applies (light or dark). With no preference, or none readable, the site is dark (OLED black). The base CSS is dark and a `prefers-color-scheme: light` rule applies only when nothing is saved, so there is no flash.
 
 Each setting is one `data-*` attribute on `<html>`, applied before first paint by an inline script generated from `src/lib/settings.ts`, and stored in `localStorage` (`aragort-lectura`).
 
-**Motion** is functional, 120 to 360ms, and off under `prefers-reduced-motion` or the panel's "Reducir movimiento". The net is alive: it drifts in 3D, a few degrees, on every page (half on posts, still while scrolling); each node hangs on a spring, so the cursor (or a finger on the net) pulls nodes in like gravity, a click or tap sends a ring outward that springs back, and on a phone scrolling swings the net and it settles. The node under the cursor glows, and the first page of a session opens with one pulse of light. One loop at 30fps, stopped in hidden tabs (the header mark keeps it running while the page is visible). All of it is off under reduced motion (OS or Ajustes):
+**Motion** is functional, 120 to 360ms, and off under `prefers-reduced-motion` or the panel's "Reducir movimiento". The large nets (landing, Sobre mí, 404) are objects: a folded sheet of wire that hangs still and moves only for a reason. It sways once on arrival, turns toward the text you are on, and gives way under the cursor or a finger, each wire pulling the ones it is joined to. `src/lib/net3d.ts` holds the geometry and the wire, `src/scripts/netlive.ts` the loop: 30fps while something moves, none at rest. The header and footer marks and a post's rail never move. All of it is off under reduced motion (OS or Ajustes):
 - Moving between pages uses cross-document View Transitions, CSS only. The old page is gone in 120ms and the new one rises 6px in over 280ms from 60ms. Only the small hue dot is paired by slug between the landing entry and post; titles, nets and the nav tab do not travel. Same-origin pages are prerendered on hover or focus (Chromium).
 - On the index, hovering or focusing an entry lights its own region of the net (`regionsFor` in `src/lib/netpath.ts`: the entry's route, assigned oldest post first so sections never move, grown with the nodes one wire away from its own node). A wire lights once both of its nodes are lit, so regions knit together and the net fills as posts accumulate — about a quarter of it for one post, four fifths for six. Light is only ever added, never taken away; the lit trail recolours to the current entry's hue. On a phone, the entry in the middle of the screen does, in a sticky net band.
-- On a post, the rail and header mark light node by node as you read, as a high-water mark: the light holds at the furthest point reached and never recedes, while the chapter dot and the time left keep following your position, so a jump back with the chapter dock is not a dead end. A compact bar with the time left appears on scroll-up, and footnote markers draw a wire to their margin note (on a phone, a tap opens the note).
-- At the end of a post, the net completes with one pulse and a card offers the next post and "Escríbeme".
+- On a post, the rail lights node by node as you read and gives the light back when you scroll up, so it always answers where you are, like the chapter dot and the time left. A compact bar with the time left appears on scroll-up, and footnote markers draw a wire to their margin note (on a phone, a tap opens the note at the bottom).
+- At the end of a post, the net completes with one pulse and "Sigue leyendo" fades in with the next post.
 - "Sigue donde quedaste" offers to jump back to the last paragraph read. It is stored on the device only and forgotten after 30 days.
 
 **Buscar.** A box between the hero and the list, hard against its right edge and clear of the net, narrows the list as you type, over the title, description, the three ideas and date the landing already shows — accent- and case-insensitive, Escape to clear (`src/scripts/filter.ts`). It is built in JS, so it never appears without something to drive it, and it ships no search index: post bodies are not searched.
@@ -121,11 +129,11 @@ docker run --rm -p 8080:80 aragort-blog
 curl -sI http://localhost:8080/escritos/por-que-deje-los-chatbots.md   # text/markdown; charset=utf-8
 ```
 
-The Dockerfile has two stages: Node builds the site (with `git`, for versions), then Caddy serves `dist/` on port 80. Caddy was chosen for its one-file config, which covers the `.md` content type, immutable caching for hashed assets and fonts, security headers and the redirect that sends any miss back to the landing. TLS is terminated in front of it (Traefik on Dokploy).
+The Dockerfile has two stages: Node builds the site (with `git`, for versions), then Caddy serves `dist/` on port 80. Caddy was chosen for its one-file config, which covers the `.md` content type, immutable caching for hashed assets and fonts, security headers and the 404 page (`src/pages/404.astro`), served with its real status for any miss. TLS is terminated in front of it (Traefik on Dokploy).
 
 ### Security headers
 
-`Strict-Transport-Security`, `Permissions-Policy` (every gated API denied; read aloud is speech synthesis, which is not gated), `Cross-Origin-Opener-Policy`, `X-Content-Type-Options` and `Referrer-Policy` are static, in the `Caddyfile`. `Cross-Origin-Resource-Policy` is deliberately **not** set: OG cards have to be fetchable cross-origin by social scrapers.
+`Strict-Transport-Security`, `Permissions-Policy` (every gated API denied; read aloud is speech synthesis, which is not gated), `Cross-Origin-Opener-Policy`, `X-Content-Type-Options` and `Referrer-Policy` are static, in the `Caddyfile`'s `(security)` snippet. The site and `handle_errors` both import it, because Caddy drops the site's own headers on an error response. `Cross-Origin-Resource-Policy` is deliberately **not** set: OG cards have to be fetchable cross-origin by social scrapers.
 
 **What this file says is the origin's half of the answer.** In production a Deflect CDN edge sits in front and *appends* its own copies of some of these, so the browser receives two values and the winner depends on the header:
 

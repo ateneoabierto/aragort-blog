@@ -18,6 +18,8 @@
 /* Under the title the net recedes: lines and rings at low strength. */
 .net-wrap { --net-alpha: .26; }
 .net-wrap .net circle { stroke-opacity: .5; }
+/* On paper the bands are drawn near full strength (global.css); not where they run behind the lede. */
+@media (max-width: 899px) { .net-wrap .net[data-flag] line[data-band]:not(.path) { stroke-opacity: .36; } }
 
 /* Buscar: one box between the hero and the list, built by filter.ts so it is never there
    without JS to drive it. It sits hard against the right edge, out of the way of the wire
@@ -25,7 +27,7 @@
    bleeds off the right. Filled rather than outlined, so it reads as a control and not as
    one more hairline in a page full of them. */
 .filter { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; margin: 0 0 var(--filter-gap); }
-.filter input { -webkit-appearance: none; appearance: none; width: 100%; max-width: 20rem; padding: .7rem .9rem; min-height: 44px; font: 1rem/1.3 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; transition: border-color var(--dur-ui) var(--ease), background-color var(--dur-ui) var(--ease); }
+.filter input { -webkit-appearance: none; appearance: none; width: 100%; max-width: 20rem; padding: .7rem .9rem; min-height: 44px; font: 1rem/1.3 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); transition: border-color var(--dur-ui) var(--ease), background-color var(--dur-ui) var(--ease); }
 .filter input::placeholder { color: var(--fg-2); opacity: 1; }
 .filter input:hover { border-color: var(--fg-2); }
 .filter input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--hue-ui); }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FLAG_COLORS, FLAG_PATH, flagNodes } from '../src/lib/flag';
 import { nets } from '../src/assets/net/geometry';
+import { drawOgImage } from '../src/lib/og';
 
 const css = readFileSync('src/styles/global.css', 'utf8');
 const g = nets.mark;
@@ -41,12 +42,34 @@ describe('OG card: the flag on the mark', () => {
 
   it('puts no hue on the card text', () => {
     const og = readFileSync('src/lib/og.ts', 'utf8');
-    const text = og.slice(og.indexOf('export async function renderOgImage'));
+    const text = og.slice(og.indexOf('export async function drawOgImage'));
     for (const hex of Object.values(FLAG_COLORS)) expect(text).not.toContain(hex);
   });
 
   it('lets the in-page mark use the same shared path as the card', () => {
     expect(netComponent).toContain("import { flagNodes } from '../lib/flag'");
     expect(netComponent).toContain('data-logo');
+  });
+});
+
+describe('OG card: everything fits', () => {
+  /** Bright pixels in a box of the card. */
+  const ink = (pixels: Uint8Array, x0: number, y0: number, x1: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (pixels[(y * 1200 + x) * 4]! > 120) n++;
+    return n;
+  };
+
+  it.each([
+    ['a short title', 'David Aragort', 'Una frase debajo.'],
+    ['the longest title', 'El acceso a Internet como nuevo motor de la movilización social en Cuba', undefined],
+  ])('draws the mark, the title and the site, with a clear margin: %s', async (_, title, subtitle) => {
+    const image = await drawOgImage(title, subtitle);
+    expect([image.width, image.height]).toEqual([1200, 630]);
+    const pixels = image.pixels; // once: every read of it copies the whole image
+    expect(ink(pixels, 80, 64, 240, 184)).toBeGreaterThan(100); // the mark
+    expect(ink(pixels, 80, 200, 1120, 510)).toBeGreaterThan(1000); // the title
+    expect(ink(pixels, 900, 520, 1121, 570)).toBeGreaterThan(300); // aragort.com, bottom right
+    expect(ink(pixels, 0, 575, 1200, 630) + ink(pixels, 1130, 0, 1200, 630)).toBe(0);
   });
 });

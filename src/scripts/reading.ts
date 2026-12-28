@@ -14,7 +14,7 @@
  *   sits in. The text itself does not take it -- links, bold, quotes and notes are the
  *   post's one hue -- but the rail's dock and the header's notch for a chapter read the
  *   band of the block it starts at, so the flag stays on the drawing and off the page;
- * - at the end: the rail completes with one short pulse, and the end card appears.
+ * - at the end: the rail completes with one short pulse, and "Sigue leyendo" appears.
  */
 import { reduced } from './motion';
 

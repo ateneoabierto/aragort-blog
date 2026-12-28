@@ -1,0 +1,104 @@
+---
+/*
+ * The virtual business card, handed over in person: someone scans its QR, or David turns the
+ * card on his own phone and shows it. Its own page, without the site's header and footer:
+ * the card, one action, and the ways to reach him. One page per language, each with a QR to
+ * itself. Not indexed: a search for the name should land on "Sobre mí".
+ */
+import Base from '../layouts/Base.astro';
+import Net from './Net.astro';
+import { qr } from '../assets/qr';
+import { card, copy, type Lang } from '../lib/card';
+import { spelled } from '../lib/mail';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = copy[lang];
+const name = `${card.given} ${card.family}`;
+const [roleHead, roleTail] = t.role.split(card.ateneo);
+const code = qr[lang];
+// Where each may break in two on a narrow phone: after the at, after the slash.
+const [user, host] = spelled(card.mail, lang);
+const [site, path] = code.url.replace('https://', '').split(/(?<=\/)/);
+const out = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<Base title={t.page} description={`${name}: ${t.role}.`} lang={lang} noindex bare ogImage={`/og${t.path.slice(0, -1)}.png`} ogAlt={`${name}: ${t.role}`}>
+  <div class="bc" data-card>
+    <div class="bc-top">
+      <a class="bc-mark" href="/" aria-label={t.home}><Net name="mark" logo /></a>
+      <nav aria-label={lang === 'es' ? 'Idioma' : 'Language'}>
+        <a href={copy.es.path} lang="es" hreflang="es" aria-current={lang === 'es' ? 'page' : undefined}>Español</a>
+        <a href={copy.en.path} lang="en" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>English</a>
+      </nav>
+    </div>
+
+    <div class="stage">
+      <button type="button" class="flip" data-flip aria-pressed="false" aria-label={t.turn}></button>
+      <div class="both">
+        <div class="face front">
+          <div class="bc-net"><Net name="hero" respond flag /></div>
+          <h1>{card.given}<br />{card.family}</h1>
+          <p>{roleHead}<a href={t.ateneo} {...out}>{card.ateneo}</a>{roleTail}</p>
+        </div>
+        <div class="face back">
+          <!-- Four empty modules around it: the quiet zone a reader needs. Always black on white. -->
+          <svg viewBox={`-4 -4 ${code.size + 8} ${code.size + 8}`} shape-rendering="crispEdges" role="img" aria-label={`QR: ${code.url}`}><path d={code.path} /></svg>
+          <p><b>{t.scan}</b><span>{site}<wbr />{path}</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="hint" data-hint data-front={t.front} data-back={t.back} aria-hidden="true">{t.front}</p>
+
+    <button type="button" class="save" data-save={t.file}>{t.save}</button>
+    <ul>
+      <li><a href={card.signal.href} {...out}>Signal<small>{card.signal.name}</small></a></li>
+      <li><button type="button" data-user={card.mail.user} data-host={card.mail.host}>{t.email}<small data-address>{user}<wbr />{host}</small></button></li>
+      <li><a href={card.linkedin.href} target="_blank" rel="me noopener noreferrer">LinkedIn<small>{card.linkedin.name}</small></a></li>
+      <li><a href="/">{t.site}<small>{card.web.name}</small></a></li>
+    </ul>
+  </div>
+</Base>
+
+<script>
+  import { initCard } from '../scripts/card';
+  initCard(document.querySelector<HTMLElement>('[data-card]')!);
+</script>
+
+<style>
+  .bc { max-width: 27rem; margin: 0 auto; padding: 1rem 16px calc(2rem + env(safe-area-inset-bottom)); }
+  .bc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+  .bc-mark { display: flex; align-items: center; min-height: 44px; }
+  .bc-mark :global(.net) { width: 42px; height: 31.5px; }
+  nav { display: flex; gap: 1rem; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 .9375rem/1 var(--ui); color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+  nav a[aria-current] { color: var(--fg); font-weight: 600; text-decoration: none; }
+
+  /* A card in the hand: two sides, turned over by a tap. */
+  .stage { position: relative; perspective: 1100px; }
+  .both { position: relative; pointer-events: none; aspect-ratio: 1.55; transform-style: preserve-3d; transition: transform var(--dur-page) var(--ease); }
+  [data-over] .both { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-sheet); border: 1px solid var(--rule); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .front { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; background: var(--panel); }
+  .bc-net { position: absolute; top: -26px; right: -40px; width: 70%; pointer-events: none; }
+  .bc-net :global(.net) { width: 100%; height: auto; }
+  h1 { position: relative; margin: 0 0 .5rem; font: var(--display-weight) clamp(2rem, 9vw, 2.5rem)/.95 var(--display); letter-spacing: -.05em; text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
+  .front p { position: relative; margin: 0; font: 400 .9375rem/1.35 var(--ui); color: var(--fg-2); text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
+  .front p a { pointer-events: auto; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+  .back { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem; padding: .5rem .75rem .5rem .5rem; background: #fff; color: #15171a; transform: rotateY(180deg); }
+  .back svg { height: min(15rem, 58vw); aspect-ratio: 1; }
+  .back p { margin: 0; font: 400 .875rem/1.35 var(--ui); color: #5a5f66; }
+  .back b { display: block; margin-bottom: .25rem; font-size: 1.125rem; color: #15171a; }
+  /* The whole card is the button: it lies under the drawing, which lets every tap through
+     except the ones on its link. */
+  .flip { position: absolute; inset: 0; border: 0; border-radius: var(--r-sheet); background: none; cursor: pointer; }
+  .hint { margin: .5rem 0 0; text-align: center; font: 400 .8125rem/1.4 var(--ui); color: var(--fg-2); }
+
+  .save { width: 100%; min-height: 52px; margin-top: .9rem; border: 0; border-radius: var(--r); background: var(--fg); color: var(--bg); font: 600 1.0625rem/1 var(--ui); cursor: pointer; }
+  .save:hover { opacity: .88; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  li > * { display: block; box-sizing: border-box; width: 100%; height: 100%; min-height: 60px; padding: .6rem .9rem; border: 1px solid var(--rule); border-radius: var(--r); background: none; color: var(--fg); font: 600 1rem/1.35 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
+  li > :hover { border-color: var(--fg-2); }
+  small { display: block; font-weight: 400; font-size: .8125rem; color: var(--fg-2); overflow-wrap: anywhere; }
+  /* Without scripts the card is its front, with the address written out. */
+  :global(html:not(.js)) :is(.flip, .hint, .save) { display: none; }
+</style>

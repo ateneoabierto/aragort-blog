@@ -17,5 +17,5 @@ it('puts the thread\'s terminal station only on the landing signature', () => {
   expect(signature).toMatch(/const \{ stop = false \} = Astro\.props/);
   expect(signature).toMatch(/\{stop && <span class="node" aria-hidden="true">/);
   expect(landing).toContain('<Signature stop />');
-  expect(post).toContain('<Signature />');
+  expect(post).toContain('<Signature>');
 });

@@ -9,7 +9,7 @@ resumen:
 
 Escribí este informe en 2022, para la edición del Global Information Society Watch (GISWatch) que se publicó el 29 de noviembre de ese año durante el Internet Governance Forum. El texto original en español nunca se publicó y quedó guardado en un archivo Word en mi correo. Lo dejo aquí tal como lo entregué. Solo corregí las erratas, acorté dos títulos de capítulo y marqué en negrita algunas ideas para que la lectura fluya. Son cambios pequeños y el texto no cambia. Si quieres compararlo, [la versión publicada](https://giswatch.org/en/country-report/cuba) está en inglés.
 
-Nunca lo publiqué por mi cuenta porque no encontré un espacio donde tuviera sentido. Pero ahora que diseñé este blog pensando en la experiencia de quien lee y con funciones de accesibilidad para adaptar la lectura a tu gusto… tiene más sentido que nunca que publicarlo aquí.
+Nunca lo publiqué por mi cuenta porque no encontré un espacio donde tuviera sentido. Pero ahora que diseñé este blog pensando en la experiencia de quien lee y con funciones de accesibilidad para adaptar la lectura a tu gusto… tiene más sentido que nunca publicarlo aquí.
 
 ---
 

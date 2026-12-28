@@ -16,13 +16,16 @@
  *   it draws from the exit to that station, which then passes as usual.
  * Desktop hover or keyboard focus previews an entry's trail and lights its region, but
  * never moves reach: only travel does.
+ * The net turns to face the text you are on: the one under the cursor or focus, or, where
+ * there is no hover, the one you have just reached.
  */
 import { reduced } from './motion';
+import { face } from './netlive';
 import { mountTravel, type TravelGeometry } from './travel';
 
 const LINE = 0.65;
 const ARRIVE_KEY = 'aragort-track-arrived';
-const ARRIVE_DELAY = 350; // with the net's first-page pulse (netlive.ts)
+const ARRIVE_DELAY = 350; // once the net's sway has begun (netlive.ts)
 const ARRIVE_MS = 600;
 
 /** The site's one curve, cubic-bezier(.2, 0, 0, 1) (--ease), solved for x by bisection. */
@@ -87,6 +90,9 @@ export function mountNetNav(): () => void {
     el.addEventListener('animationend', () => el.classList.remove('pulse'), { once: true });
   };
 
+  const hovers = matchMedia('(hover: hover)').matches;
+  const faceTo = (entry: HTMLElement | null) => face(net, entry?.dataset.own ? Number(entry.dataset.own) : null);
+
   let geo: TravelGeometry;
   const passed = new Set<HTMLElement>();
   let ended = false;
@@ -106,6 +112,7 @@ export function mountNetNav(): () => void {
       passed.add(n.entry);
       n.entry.classList.add('is-reached');
       lightRegion(n.entry);
+      if (!hovers) faceTo(n.entry);
       pulse(n.entry.querySelector('.node'));
     }
     if (reach >= geo.end && !ended) {
@@ -123,17 +130,18 @@ export function mountNetNav(): () => void {
     tick();
   };
 
-  const show = (entry: HTMLElement) => { lightRegion(entry); travel.preview(entry); };
+  const show = (entry: HTMLElement) => { lightRegion(entry); faceTo(entry); travel.preview(entry); };
+  const leave = () => { if (hovers) faceTo(null); travel.preview(null); };
   for (const entry of entries) {
     on(entry, 'pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') show(entry); });
     on(entry, 'focusin', () => show(entry));
     on(entry, 'pointerdown', () => lightRegion(entry));
   }
   on(list, 'pointerleave', (e) => {
-    if ((e as PointerEvent).pointerType === 'mouse' && !document.activeElement?.closest('.entry')) travel.preview(null);
+    if ((e as PointerEvent).pointerType === 'mouse' && !document.activeElement?.closest('.entry')) leave();
   });
   on(list, 'focusout', (e) => {
-    if (!list.contains((e as FocusEvent).relatedTarget as Node | null)) travel.preview(null);
+    if (!list.contains((e as FocusEvent).relatedTarget as Node | null)) leave();
   });
 
   let queued = false;

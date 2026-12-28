@@ -1,10 +1,11 @@
 /**
  * Note threads. Desktop (notes in the margin): hovering or focusing a footnote
- * marker draws one thin net-style wire to its note. Phone (notes inline):
- * notes rest on one line; tapping the marker opens its note with a short
- * highlight. Without JS, notes stay fully open.
+ * marker draws one thin net-style wire to its note. Below that, tapping the
+ * marker opens its note in a panel at the bottom. Without JS, notes stay
+ * inline, under their paragraph.
  */
 import { reduced } from './motion';
+import { collectNotes, noteList, notePanel } from './note-panel';
 
 const MARGIN = '(min-width: 1100px)';
 
@@ -15,7 +16,6 @@ export function mountThreads(root: HTMLElement): () => void {
   if (!prose || !grid || markers.length === 0) return () => {};
 
   const offs: Array<() => void> = [];
-  const timers: number[] = [];
   const on = (
     target: EventTarget,
     type: string,
@@ -83,34 +83,20 @@ export function mountThreads(root: HTMLElement): () => void {
   for (const note of notes) layoutObserver?.observe(note);
   if (document.fonts) void document.fonts.ready.then(scheduleLayout);
 
-  // Phone: notes rest compact (CSS, keyed on html.js), opened by their marker.
-  const flash = (note: HTMLElement) => {
-    note.classList.remove('is-flash');
-    void note.offsetWidth; // restart the highlight
-    note.classList.add('is-flash');
-    timers.push(window.setTimeout(() => note.classList.remove('is-flash'), 240));
-  };
-  const open = (note: HTMLElement, marker?: HTMLAnchorElement) => {
-    note.classList.add('is-open');
-    marker?.setAttribute('aria-expanded', 'true');
-    flash(note);
-    const r = note.getBoundingClientRect();
-    if (r.bottom > innerHeight || r.top < 0) note.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
-  };
+  // Narrower than the margin: the panel. At every width: the list after the text.
+  const all = collectNotes(markers);
+  const panel = notePanel(all);
+  const list = noteList(all);
+  root.append(panel.element);
+  prose.after(list);
   for (const m of markers) {
-    const note = noteOf(m);
-    if (!note) continue;
-    m.setAttribute('aria-controls', note.id || (note.id = `n-${m.hash.slice(1)}`));
-    m.setAttribute('aria-expanded', 'false');
     on(m, 'click', (e) => {
-      if (margin.matches) { e.preventDefault(); draw(m); return; }
       e.preventDefault();
-      open(note, m);
-    });
-    on(note, 'click', (e) => {
-      if (!margin.matches && !(e.target as Element).closest('a')) open(note);
+      if (margin.matches) draw(m);
+      else panel.open(m);
     });
   }
+  on(margin, 'change', () => panel.close(false));
 
   // Desktop: one SVG path from the marker to its note.
   const ns = 'http://www.w3.org/2000/svg';
@@ -161,12 +147,17 @@ export function mountThreads(root: HTMLElement): () => void {
   }
   on(window, 'resize', () => { clear(); scheduleLayout(); });
 
+  // A link to a note itself: its text is out of the flow here, so open it.
+  const linked = location.hash && markers.find((m) => m.hash === location.hash);
+  if (linked && !margin.matches) panel.open(linked);
+
   return () => {
     disposed = true;
     if (layoutFrame) cancelAnimationFrame(layoutFrame);
     layoutObserver?.disconnect();
     for (const off of offs.splice(0)) off();
-    for (const t of timers.splice(0)) clearTimeout(t);
+    panel.dispose();
+    list.remove();
     prose.classList.remove('notes-ready');
     prose.style.removeProperty('--note-tail');
     for (const note of notes) note.style.removeProperty('top');

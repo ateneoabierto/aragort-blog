@@ -29,8 +29,8 @@ it('keeps each date station neutral around a persistent, hue-bearing view-transi
 
 it('sizes the landing track per breakpoint and uses the quiet resting-strength token', () => {
   const track = readFileSync('src/styles/track.css', 'utf8');
-  expect(track).toMatch(/:root\s*\{[^}]*--track-w:\s*4px[^}]*--track-r:\s*16px/);
-  expect(track).toMatch(/@media\s*\(min-width:\s*900px\)\s*\{\s*:root\s*\{[^}]*--track-w:\s*6px[^}]*--track-r:\s*24px/s);
+  expect(track).toMatch(/:root\s*\{[^}]*--track-w:\s*2px[^}]*--track-r:\s*16px/);
+  expect(track).toMatch(/@media\s*\(min-width:\s*900px\)\s*\{\s*:root\s*\{[^}]*--track-r:\s*24px/s);
   expect(css).toMatch(/\.entry::before\s*\{[^}]*left:\s*calc\(6px - var\(--list-indent\) - var\(--track-w\) \/ 2\)[^}]*width:\s*var\(--track-w\)[^}]*opacity:\s*var\(--track-alpha\)/);
   expect(globalCss).not.toContain('.who-thread::before');
 });

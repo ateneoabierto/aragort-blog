@@ -44,6 +44,8 @@
   --em-style: italic; --em-weight: 400;
   --ease: cubic-bezier(.2, 0, 0, 1); --dur-ui: 140ms; --dur-draw: 220ms; --dur-page: 280ms;
   --gutter: 16px;
+  /* One corner per kind of thing: a control, a control inside another, a bar that floats, a sheet. */
+  --r: 10px; --r-in: 7px; --r-bar: 14px; --r-sheet: 16px;
   /* Footer: the row every item centres on, and the size of its marks. */
   --foot-row: 44px;
   --foot-icon: 21px;
@@ -157,6 +159,10 @@ a { color: inherit; }
    overflow:hidden cannot clip it because the note is not a containing block, so it stretched
    the document and the phone scrolled sideways. */
 .visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* An address is a button that reads as a link (Mail.astro). */
+.mail { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.mail::after { content: ""; position: absolute; inset: -12px -4px; } /* the finger's target */
+.mail:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
 /* External links: the arrow is glued to the last word and never underlined. */
 .ext-tail { white-space: nowrap; }
 .ext-arrow { display: inline-block; margin-left: .12em; font-size: .72em; vertical-align: .35em; font-weight: 600; text-decoration: none; }
@@ -180,14 +186,17 @@ a { color: inherit; }
    rule, a small label, the name and the way through to "Sobre mí". The rule runs to the
    end of the sentence's measure; --who-indent is the landing's gutter for the thread. */
 .who { position: relative; max-width: calc(var(--who-indent, 0px) + 44rem); margin: 2.5rem 0 0; padding: 1.5rem 0 0 var(--who-indent, 0px); border-top: 1px solid var(--rule); color: var(--fg-2); font-size: 1rem; line-height: 1.5; }
-.who-k { margin: 0 0 .9rem; font: 600 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-2); }
+/* The label every closing section opens with, so each one says what it is. */
+.who-k, .sec-k { margin: 0 0 .9rem; font: 600 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-2); }
 .who-name { margin: 0 0 .75rem; color: var(--fg); font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); line-height: 1; letter-spacing: -.035em; }
 .who p.who-text { margin: 0; max-width: 44rem; }
+.who-mail { margin: .75rem 0 0; }
 .who a { color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
 .who a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--hue); }
 .net { display: block; overflow: visible; }
-.net line { stroke: var(--net); stroke-opacity: var(--net-alpha); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net line { stroke: var(--net); stroke-opacity: var(--net-alpha); vector-effect: non-scaling-stroke; }
 .net circle { fill: var(--bg); stroke: var(--net); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net:not([data-respond]) line { stroke-width: 1; } /* the ones with depth carry each wire's own width (net3d.ts) */
 
 /* The flag on every net, from the 48px mark to the hero: three bands by height, amarillo
    over azul over rojo. At rest the band holds its colour back (--hr-*); anything lit --
@@ -209,16 +218,17 @@ a { color: inherit; }
    On paper white is the page, so there the star fills in its own azul instead. Eight
    solid points among hollow rings is the same reading; a white core would be nothing. */
 .net[data-flag] circle[data-star] { fill: var(--star); }
+.net[data-dim] circle[data-star]:not(.on) { fill: var(--bg); } /* unread is hollow, stars too */
 
-.net :is(line, circle).on, .net :is(line, circle).path, .net :is(line, circle).glow { stroke: var(--hue-ui); stroke-opacity: 1; }
-.net circle:is(.on, .path, .glow) { fill: var(--hue-ui); }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="0"] { stroke: var(--hl-amarillo); stroke-opacity: 1; }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="1"] { stroke: var(--hl-azul); stroke-opacity: 1; }
-.net[data-flag] :is(line, circle):is(.on, .path, .glow)[data-band="2"] { stroke: var(--hl-rojo); stroke-opacity: 1; }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="0"] { fill: var(--hl-amarillo); }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="1"] { fill: var(--hl-azul); }
-.net[data-flag] circle:is(.on, .path, .glow)[data-band="2"] { fill: var(--hl-rojo); }
-.net[data-flag] circle[data-star]:is(.on, .path, .glow) { fill: var(--star); }
+.net :is(line, circle).on, .net :is(line, circle).path { stroke: var(--hue-ui); stroke-opacity: 1; }
+.net circle:is(.on, .path) { fill: var(--hue-ui); }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="0"] { stroke: var(--hl-amarillo); stroke-opacity: 1; }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="1"] { stroke: var(--hl-azul); stroke-opacity: 1; }
+.net[data-flag] :is(line, circle):is(.on, .path)[data-band="2"] { stroke: var(--hl-rojo); stroke-opacity: 1; }
+.net[data-flag] circle:is(.on, .path)[data-band="0"] { fill: var(--hl-amarillo); }
+.net[data-flag] circle:is(.on, .path)[data-band="1"] { fill: var(--hl-azul); }
+.net[data-flag] circle:is(.on, .path)[data-band="2"] { fill: var(--hl-rojo); }
+.net[data-flag] circle[data-star]:is(.on, .path) { fill: var(--star); }
 
 /* The small mark is the static logo, not a reading gauge: its path keeps the flag's
    three colours, and the rest stays in the same neutral net as every other drawing. */
@@ -227,11 +237,8 @@ a { color: inherit; }
 .net[data-logo] :is(line, circle)[data-logo-hue] { stroke: var(--logo-hue); stroke-opacity: 1; }
 .net[data-logo] circle[data-logo-hue] { fill: var(--logo-hue); }
 
-.net.live line, .net.live circle { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
-/* The net answers (netlive.ts): a node glows in its band and fades over 600ms. */
-.net .glow { transition-duration: 80ms; }
-.net[data-respond] line, .net[data-respond] circle { transition: stroke 600ms ease, fill 600ms ease, stroke-opacity 600ms ease; }
-.net[data-respond] .glow { transition-duration: 80ms; } /* in fast, out over 600ms */
+/* The rail is painted as you read (reading.ts), each part easing into its colour. */
+.net.live :is(line, circle) { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
 
 /* Moving between pages: cross-document View Transitions, CSS only.
    Titles and nets stay on their own pages instead of flying as scaled snapshots. The
@@ -272,7 +279,7 @@ main:focus { outline: none; }
 .site .tick[hidden] { display: none; }
 /* The label: number and title, under the line, in the panel's chrome so it reads as a
    thing that opened rather than as text lying on the page. */
-.site .tick .tt { position: absolute; top: 15px; left: 50%; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.site .tick .tt { position: absolute; top: 15px; left: 50%; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .site .tick[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
 .site .tick[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
 .site .tick[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }

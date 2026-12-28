@@ -3,13 +3,14 @@
  *
  * Versions count from the publish date (the filename date): the post is v1 when
  * published, and each commit to the file after that date adds one. Drafting
- * commits on or before the date do not count. The line ("v3 · editado
- * 2026-10-02") shows only from v2 on.
+ * commits on or before the date do not count. The line ("Última edición: 2 de
+ * octubre de 2026 (versión 3)") shows only from v2 on.
  *
  * When history is missing or incomplete (no git, not a repo, a shallow clone)
  * this returns null and the page shows nothing: never a wrong number.
  */
 import { execFileSync } from 'node:child_process';
+import { formatDateEs } from './posts';
 
 export interface Version {
   /** 1 at publication, +1 per commit after the publish date */
@@ -52,5 +53,5 @@ export function postVersion(file: string, published: string, git: Git = realGit)
 /** The line is shown only once a post has been edited after publication. */
 export function versionLine(v: Version | null): string | null {
   if (!v || v.count <= 1 || !v.edited) return null;
-  return `v${v.count} · editado ${v.edited}`;
+  return `Última edición: ${formatDateEs(v.edited)} (versión ${v.count})`;
 }

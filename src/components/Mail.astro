@@ -1,0 +1,12 @@
+---
+/* An address a person can read and use, and a harvester cannot (lib/mail.ts). With a label,
+   the label is what you press and the address follows it; without one, the address is. */
+import { HELLO, spelled, type Mail } from '../lib/mail';
+
+interface Props { mail?: Mail; label?: string; }
+const { mail = HELLO, label } = Astro.props;
+const [user, host] = spelled(mail);
+---
+{label
+  ? <><button type="button" class="mail" data-user={mail.user} data-host={mail.host}>{label}</button> <span data-address>{user}<wbr />{host}</span></>
+  : <button type="button" class="mail" data-user={mail.user} data-host={mail.host}><span data-address>{user}<wbr />{host}</span></button>}

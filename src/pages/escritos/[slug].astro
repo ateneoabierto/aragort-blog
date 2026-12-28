@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Net from '../../components/Net.astro';
+import Mail from '../../components/Mail.astro';
 import Signature from '../../components/Signature.astro';
 import { getPosts, type Post } from '../../lib/collection';
 import { formatDateEs } from '../../lib/posts';
@@ -12,16 +13,16 @@ import '../../styles/post.css';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
-  // Neighbours for the end card: the newer post if there is one, else the older.
+  // The text offered at the end: the newer post if there is one, else the older.
   return posts.map((post, i) => {
     const newer = posts[i - 1];
     const older = posts[i + 1];
-    const next = newer ? { label: 'Siguiente', slug: newer.slug, title: newer.title } : older ? { label: 'Anterior', slug: older.slug, title: older.title } : null;
+    const next = newer ? { slug: newer.slug, title: newer.title } : older ? { slug: older.slug, title: older.title } : null;
     return { params: { slug: post.slug }, props: { post, next } };
   });
 }) satisfies GetStaticPaths;
 
-interface Props { post: Post; next: { label: string; slug: string; title: string } | null; }
+interface Props { post: Post; next: { slug: string; title: string } | null; }
 const { post, next } = Astro.props;
 const { Content, headings } = await render(post.entry);
 // ## headings are chapters; the index appears from three on.
@@ -34,29 +35,27 @@ const filename = `${post.id}.md`;
   <article class="wrap post" data-slug={post.slug} data-minutes={post.minutes} data-has-rail-toc={chapters.length >= 3 ? '' : undefined}>
     <header class="post-head">
       <a class="back" href="/">← Escritos</a>
-      {version && <p class="ver">{version}</p>}
       <p class="meta">
         <span class="hue-dot" aria-hidden="true" style={`view-transition-name: dot-${post.slug}`}></span>
         <time datetime={post.date}>{formatDateEs(post.date)}</time> · {post.minutes} min de lectura
         {post.draft && <span> · borrador</span>}
       </p>
       <h1>{post.title}</h1>
+      <div class="acts">
+        <button type="button" class="listen" data-escuchar><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>Escuchar</button>
+        {chapters.length >= 3 && (
+          <details class="toc" data-chapters={chapters.length}>
+            <summary>Capítulos</summary>
+            <ol>{chapters.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>
+          </details>
+        )}
+      </div>
       {post.resumen && (
         <aside class="encorto" aria-labelledby="encorto-title">
-          <h2 id="encorto-title">Las tres ideas</h2>
+          <h2 class="sec-k" id="encorto-title">Las tres ideas</h2>
           <ul>{post.resumen.map((r) => <li>{r}</li>)}</ul>
         </aside>
       )}
-      {chapters.length >= 3 && (
-        <details class="toc" data-chapters={chapters.length}>
-          <summary>En este texto</summary>
-          <ol>{chapters.map((c) => <li><a href={`#${c.slug}`}>{c.text}</a></li>)}</ol>
-        </details>
-      )}
-      <div class="view" role="group" aria-label="Cómo ver el artículo">
-        <button type="button" data-view="read" aria-pressed="true">Formato</button>
-        <button type="button" data-view="md" aria-pressed="false">Markdown</button>
-      </div>
     </header>
     <div class="post-grid">
       <div class="rail">
@@ -71,27 +70,50 @@ const filename = `${post.id}.md`;
         <Content />
       </div>
       <div class="source" data-pane="md" hidden>
+        <button type="button" class="back" data-view="read">← Volver al texto</button>
         <p class="file"><a href={`/escritos/${post.slug}.md`}>{filename}</a><button type="button" class="copy" data-copy><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" /></svg><svg class="i-done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg><span aria-live="polite">Copiar</span></button></p>
         <pre>{source}</pre>
       </div>
-      <Signature />
-      <aside class="done-card" data-done aria-label="Fin del texto">
-        {next && (
-          <p class="dc-next"><span class="dc-label">{next.label}</span> <a href={`/escritos/${next.slug}/`}>{next.title}</a></p>
-        )}
-        <p class="dc-mail"><a href="mailto:hola@aragort.com">Escríbeme</a> <span>hola@aragort.com</span></p>
-        <p class="dc-all"><a href="/">Todos los escritos</a></p>
-      </aside>
+      <!-- After the last line, one section per thing, each under a rule and its own label:
+           the notes (note-panel.ts), this text, who writes it, what to read next. -->
+      <section class="post-end end-sec" aria-labelledby="end-k">
+        <h2 class="sec-k" id="end-k">Este texto</h2>
+        <p><a href={`/escritos/${post.slug}.md`} data-view="md">Ver en Markdown</a></p>
+        {version && <p>{version}</p>}
+      </section>
+      <Signature>
+        <p class="who-mail"><Mail label="Escríbeme" /></p>
+      </Signature>
+      <section class="onward end-sec" data-done aria-labelledby="onward-k">
+        <h2 class="sec-k" id="onward-k">Sigue leyendo</h2>
+        {next && <p class="next"><a href={`/escritos/${next.slug}/`}>{next.title}</a></p>}
+        <p><a href="/">Todos los escritos</a></p>
+      </section>
     </div>
+    <section class="voz" data-voz aria-label="Lectura en voz alta" hidden>
+      <p><b data-voz-title></b><span data-voz-count></span><span data-voz-status role="status"></span></p>
+      <button type="button" data-voz-prev aria-label="Frase anterior"><span aria-hidden="true">‹</span></button>
+      <button type="button" data-voz-play aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>
+        <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z" /></svg>
+      </button>
+      <button type="button" data-voz-next aria-label="Frase siguiente"><span aria-hidden="true">›</span></button>
+      <button type="button" class="voz-rate" data-voz-rate>1×</button>
+      <button type="button" data-voz-close aria-label="Cerrar la lectura"><span aria-hidden="true">×</span></button>
+    </section>
   </article>
 </Base>
 
 <script>
   import { initThreads } from '../../scripts/threads';
+  import { initSpeech } from '../../scripts/speech';
   import { initResume } from '../../scripts/resume';
   import { whenActive } from '../../scripts/active';
   import { rememberHue } from '../../scripts/lasthue';
   initThreads();
+  // Imported statically: a dynamic import brings Vite's preload helper, which uses
+  // root-absolute URLs and breaks the preview served from a subpath.
+  initSpeech(document.querySelector<HTMLButtonElement>('[data-escuchar]')!, document.querySelector<HTMLElement>('[data-voz]')!);
   // The landing and "Sobre mí" open in the hue of the last post read.
   whenActive(() => rememberHue(document.documentElement.dataset.hue ?? 'amarillo'));
   // A prerendered post must not record a position the reader never reached.
@@ -99,12 +121,23 @@ const filename = `${post.id}.md`;
 </script>
 
 <script>
-  /* Formato / Markdown: the real source, in place. Hidden without JS; the .md link still works. */
-  const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
-  views.forEach((b) => b.addEventListener('click', () => {
-    views.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.view; });
-  }));
+  /* Ver en Markdown: the real source, in place. It is asked for at the end of the text, so the
+     source opens at its top, and "Volver al texto" returns to where it was asked. Without JS
+     (or on a modified click) it is a plain link to the .md. */
+  const end = document.querySelector<HTMLAnchorElement>('a[data-view="md"]');
+  const back = document.querySelector<HTMLButtonElement>('button[data-view="read"]');
+  const show = (view: string, focus: HTMLElement | null, block: ScrollLogicalPosition) => {
+    document.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== view; });
+    end?.toggleAttribute('hidden', view === 'md');
+    focus?.focus({ preventScroll: true });
+    focus?.scrollIntoView({ block });
+  };
+  end?.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show('md', back, 'start');
+  });
+  back?.addEventListener('click', () => show('read', end, 'center'));
 
   /* Copiar: the same text the .md download gives (source plus licence line). */
   const copy = document.querySelector<HTMLButtonElement>('[data-copy]');

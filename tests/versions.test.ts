@@ -56,7 +56,7 @@ describe('versions count from the publish date', () => {
 
 describe('versionLine', () => {
   it('shows an edited post', () => {
-    expect(versionLine({ count: 3, edited: '2026-10-02' })).toBe('v3 · editado 2026-10-02');
+    expect(versionLine({ count: 3, edited: '2026-10-02' })).toBe('Última edición: 2 de octubre de 2026 (versión 3)');
   });
   it('shows nothing for v1', () => {
     expect(versionLine({ count: 1, edited: null })).toBeNull();
