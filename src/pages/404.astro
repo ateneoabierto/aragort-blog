@@ -37,7 +37,7 @@ const [x, y] = nodes[exit]!;
 
     {posts.length > 0 && (
       <section class="onward" aria-labelledby="onward-t">
-        <h2 id="onward-t"><span class="node" aria-hidden="true"></span>Puedes seguir por aquí</h2>
+        <h2 class="sec-k" id="onward-t"><span class="node" aria-hidden="true"></span>Puedes seguir por aquí</h2>
         <ol class="entries">
           {posts.map((p) => (
             <li class="entry is-reached" data-hue={p.hue}>
@@ -59,7 +59,7 @@ const [x, y] = nodes[exit]!;
   /* The line starts again: an open ring, then a station per post, drawn at full strength
      because here it is a way on and not a measure of how far you have come. */
   .onward { --indent: 1.75rem; }
-  .onward h2 { position: relative; margin: 0; padding: 0 0 .5rem var(--indent); font: 600 1rem/1.5 var(--ui); }
+  .onward h2 { position: relative; margin: 0; padding: 0 0 .5rem var(--indent); line-height: 1.5rem; }
   .onward h2 .node { left: calc(6px - var(--station-d) / 2); top: calc(.75rem - var(--station-d) / 2); }
   .onward h2::before { content: ""; position: absolute; left: calc(6px - var(--track-w) / 2); top: .75rem; bottom: 0; width: var(--track-w); background: var(--fg); }
   .lost .entry::before { background: var(--fg); opacity: 1; }

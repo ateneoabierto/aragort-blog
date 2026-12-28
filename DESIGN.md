@@ -375,6 +375,16 @@ modal or covers more than 58% of the screen, so the text they serve stays in sig
 a note closes Ajustes: one sheet at a time. Depth comes from the net
 passing behind type, not from shadows.
 
+## Controls
+
+One corner per kind of thing, as tokens in `global.css`: `--r` (10px) for a control or a
+box, `--r-in` (7px) for a control inside another, `--r-bar` (14px) for a bar that floats
+over the text, `--r-sheet` (16px) for a sheet and the business card. Circles are only for
+circles (the way back to the top, stations, theme swatches). The header's controls share
+one skin: panel, rule, muted words that turn to ink. A section's label is always the same
+mono line (`.sec-k`), whatever page it is on. Links are the page's hue with a faint
+underline; an address is a button that reads as one.
+
 ## Motion
 
 I use one curve and three durations: `--ease: cubic-bezier(.2, 0, 0, 1)`,
@@ -421,10 +431,9 @@ or Ajustes' "Reducir movimiento".
   its nodes are lit, so separate regions knit together and the net visibly fills as the
   archive grows. **The net only ever gains light.** The footer mark is independent; there is
   no track or pulse on it.
-- **Post:** the rail and the header mark light node by node as you read, as a **high-water
-  mark** — the light holds at the furthest you have read and never recedes, so jumping
-  back with the chapter dock does not unread the text. The chapter dot and the time left
-  follow where you actually are. At the end the net completes with one pulse.
+- **Post:** the rail is painted node by node as you read and gives the paint back when you
+  scroll up, so it always says where you are, like the chapter dot and the time left. At
+  the end it completes with one pulse.
 
 ## Do's and Don'ts
 

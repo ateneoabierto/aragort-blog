@@ -27,7 +27,7 @@
   .rail-toc { position: absolute; top: 0; left: calc(100% - 14px); width: 17rem; height: 100%; z-index: 5; pointer-events: none; }
   .rail-toc ol { list-style: none; margin: 0; padding: 0; }
   .rail-toc li { position: absolute; left: 0; transform: translateY(-50%) scale(var(--s, 1)); transform-origin: left center; transition: transform var(--dur-ui) var(--ease); }
-  .rail-toc a { display: flex; align-items: baseline; max-width: 16rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: 10px; background: transparent; font: 500 .875rem/1.25 var(--ui); color: var(--fg-2); text-decoration: none; pointer-events: auto; transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
+  .rail-toc a { display: flex; align-items: baseline; max-width: 16rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: var(--r); background: transparent; font: 500 .875rem/1.25 var(--ui); color: var(--fg-2); text-decoration: none; pointer-events: auto; transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
   .rail-toc .num { flex: none; font: 600 .75rem/1 var(--mono); color: var(--fg-2); transition: color var(--dur-ui) var(--ease); }
   .rail-toc a.now .num { color: var(--hue); }
   .rail-toc .ttl { display: block; max-width: 0; margin-left: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: max-width var(--dur-draw) var(--ease), margin-left var(--dur-draw) var(--ease), opacity var(--dur-draw) var(--ease); }
@@ -84,20 +84,20 @@
 .end-sec .next + p { margin-top: .75rem; }
 .onward.pending { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .onward.pending.show { opacity: 1; transform: none; }
-.view { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; margin-top: 2rem; background: var(--panel); }
+.view { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r); padding: 2px; margin-top: 2rem; background: var(--panel); }
 .view { display: none; }
 .js .view { display: inline-flex; }
-.view button { font: 500 .875rem/1 var(--mono); color: var(--fg-2); background: none; border: 0; border-radius: 6px; padding: .55rem .75rem; cursor: pointer; }
+.view button { font: 500 .875rem/1 var(--mono); color: var(--fg-2); background: none; border: 0; border-radius: var(--r-in); padding: .55rem .75rem; cursor: pointer; }
 .view button:hover { color: var(--fg); }
 .view button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--rule); }
 [data-pane][hidden] { display: none; }
 
-.source { max-width: 46rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1rem; }
+.source { max-width: 46rem; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.1rem 1rem; }
 .source .file { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; font: 500 .875rem/1.4 var(--mono); margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); min-width: 0; }
 .source .file a { min-width: 0; overflow-wrap: anywhere; }
 /* Copiar: an icon that turns into a check, with its word; the hue marks the done state. */
 .source .back { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; scroll-margin-top: 90px; }
-.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
+.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--r); padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
 .source .copy:hover { border-color: var(--fg-2); }
 .source .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .source .copy .i-done { display: none; }
@@ -117,7 +117,7 @@
 .nref::after { content: ""; position: absolute; inset: -18px -12px; }
 @media (hover: hover) and (pointer: fine) { .nref::after { inset: -8px -4px; } }
 .prose .nref { color: var(--hue); box-shadow: none; text-decoration: none; }
-.note { font-family: var(--ui); font-size: 1rem; line-height: 1.5; color: var(--fg-2); margin: -.3em 0 1.4em; padding: .7rem .9rem; border-left: 3px solid var(--hue-ui); background: var(--panel); border-radius: 0 6px 6px 0; }
+.note { font-family: var(--ui); font-size: 1rem; line-height: 1.5; color: var(--fg-2); margin: -.3em 0 1.4em; padding: .7rem .9rem; border-left: 3px solid var(--hue-ui); background: var(--panel); border-radius: 0 var(--r) var(--r) 0; }
 .note p { margin: 0; }
 .note p + p { margin-top: .5rem; }
 .note .n { font: 600 .875rem/1 var(--mono); color: var(--hue); margin-right: .2rem; }
@@ -136,13 +136,13 @@
 :root[data-focus="on"] .prose > .is-reading { color: var(--fg-read); }
 
 /* Leer en voz alta: the sentence being read. */
-::highlight(voz) { background-color: var(--mark-hover); color: inherit; }
+::highlight(voz) { background-color: color-mix(in srgb, var(--hue) 34%, var(--bg)); color: inherit; }
 /* The player, at the foot of the screen while listening; what else lives there moves up. */
-.voz { position: fixed; z-index: 29; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 14px; background: var(--fg); color: var(--bg); border-radius: 14px; animation: panel-in var(--dur-draw) var(--ease); }
+.voz { position: fixed; z-index: 29; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 14px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); animation: panel-in var(--dur-draw) var(--ease); }
 .voz[hidden], .voz [hidden] { display: none; }
 .voz p { flex: 1; min-width: 0; margin: 0; font: 400 .8125rem/1.3 var(--ui); font-variant-numeric: tabular-nums; }
 .voz b { display: block; font-weight: 600; font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.voz button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; font: 600 1.4rem/1 var(--ui); color: inherit; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.voz button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; font: 600 1.4rem/1 var(--ui); color: inherit; background: none; border: 0; border-radius: var(--r); cursor: pointer; }
 .voz button:focus-visible { outline-color: var(--bg); outline-offset: -4px; }
 .voz button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .voz .voz-rate { font-size: .9375rem; }
@@ -161,13 +161,13 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
    Nothing sits between the paragraphs. Without JS the notes stay there, open. */
 @media (max-width: 1099px) { .js .prose .note { display: none; } }
 .prose .nref.is-active { color: var(--bg); background: var(--hue); border-radius: 3px; box-shadow: 0 0 0 .15em var(--hue); line-height: 1; }
-.nota-panel { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: 16px 16px 0 0; padding: 0 16px calc(1.25rem + env(safe-area-inset-bottom)); animation: panel-in var(--dur-draw) var(--ease); }
+.nota-panel { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: 58vh; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding: 0 16px calc(1.25rem + env(safe-area-inset-bottom)); animation: panel-in var(--dur-draw) var(--ease); }
 .nota-panel[hidden] { display: none; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(24px); } }
 .nota-head { position: sticky; top: 0; display: flex; align-items: center; gap: .5rem; padding: .75rem 0; background: var(--bg); }
 .nota-n { margin: 0 auto 0 0; font: 600 .9375rem/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 .nota-n:focus { outline: none; }
-.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; }
+.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
 .nota-head .nota-step { padding: 0; font-size: 1.4rem; }
 .nota-head button[aria-disabled="true"] { color: var(--fg-2); opacity: .5; cursor: default; }
 .nota-body { font: 400 1.0625rem/1.55 var(--ui); color: var(--fg-read); max-width: var(--measure); overflow-wrap: anywhere; }
@@ -184,8 +184,8 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 .refs summary::after { content: "+"; margin-left: auto; font: 500 1.125rem/1 var(--ui); }
 .refs[open] summary::after { content: "−"; }
 .refs ol { list-style: none; margin: 1.25rem 0 0; padding: 0; }
-.refs li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding: .35rem 0; overflow-wrap: anywhere; }
-.refs .n { justify-self: start; min-width: 2.25rem; font: 600 .875rem/1.7 var(--mono); color: var(--hue); text-underline-offset: .2em; }
+.refs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: .35rem 0; overflow-wrap: anywhere; }
+.refs .n { justify-self: start; min-width: 40px; font: 600 .875rem/1.7 var(--mono); color: var(--hue); text-underline-offset: .2em; }
 /* Desktop: one wire from the marker to its margin note, drawn in 200ms. */
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; opacity: 0; }
 .thread.on { opacity: 1; }
@@ -193,10 +193,10 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 @media (min-width: 1100px) { .prose > .note.is-lit { border-left-width: 3px; } .prose > .note { border-left: 1px solid var(--hue-ui); } .prose > .note.is-lit { border-left: 3px solid var(--hue-ui); } }
 
 /* Sigue donde quedaste: phone, a bar within thumb reach; desktop, a small card. */
-.resume { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .6rem; padding: .6rem .6rem .6rem 1rem; background: var(--fg); color: var(--bg); border-radius: 12px; font: 500 .9375rem/1.3 var(--ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.resume { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .6rem; padding: .6rem .6rem .6rem 1rem; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); font: 500 .9375rem/1.3 var(--ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .resume.in { opacity: 1; transform: none; }
 .resume p { margin: 0 auto 0 0; }
-.resume button { font: inherit; color: var(--fg); background: var(--bg); border: 0; border-radius: 8px; min-height: 44px; padding: 0 .9rem; cursor: pointer; }
+.resume button { font: inherit; color: var(--fg); background: var(--bg); border: 0; border-radius: var(--r); min-height: 44px; padding: 0 .9rem; cursor: pointer; }
 .resume .resume-x { background: none; color: var(--bg); font-size: 1.4rem; padding: 0 .6rem; }
 .resume button:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
 @media (min-width: 900px) { .resume { left: var(--gutter); right: auto; bottom: 1.5rem; } }
@@ -211,11 +211,11 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 
 /* Conventions that make a post easy to follow (all plain Markdown / GFM). */
 /* "Las tres ideas": the frontmatter `resumen`, under the title. */
-.encorto { position: relative; margin: 1.75rem 0 0; padding: 1rem 1.1rem 1.05rem; background: var(--panel); border-left: 3px solid transparent; border-radius: 0 10px 10px 0; max-width: 40rem; }
+.encorto { position: relative; margin: 1.75rem 0 0; padding: 1rem 1.1rem 1.05rem; background: var(--panel); border-left: 3px solid transparent; border-radius: 0 var(--r) var(--r) 0; max-width: 40rem; }
 /* The bar is the three bands, like the three bullets beside it. Drawn rather than set as
    a border, because `border-image` would take the rounded right corners with it. */
 .encorto::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--hu-amarillo) 0 33.333%, var(--hu-azul) 33.333% 66.667%, var(--hu-rojo) 66.667% 100%); }
-.encorto h2 { font: 600 .8125rem/1.2 var(--ui); color: var(--fg-2); margin: 0 0 .5rem; letter-spacing: .01em; }
+.encorto .sec-k { margin-bottom: .7rem; }
 .encorto ul { margin: 0; padding: 0 0 0 1.1rem; font: 500 1.0625rem/1.45 var(--ui); color: var(--fg); }
 .encorto li + li { margin-top: .35rem; }
 /* Three bullets, three bands: "Las tres ideas" is the flag in miniature and stays those three
@@ -226,7 +226,7 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 /* Under the title: Escuchar and Capítulos share a row. The chapters are one <details> over
    the whole row with its summary in the right half, so the open list takes the full width. */
 .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; margin: 1rem 0 0; max-width: 40rem; }
-.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; }
+.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
 .listen:hover, .toc summary:hover { border-color: var(--fg-2); }
 .listen { display: none; grid-area: 1 / 1; align-self: start; position: relative; z-index: 1; }
 .js .listen { display: flex; }

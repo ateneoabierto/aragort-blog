@@ -72,8 +72,8 @@ const more = [
 </section>
 
 <style>
-  .ajustes-btn { display: inline-flex; align-items: center; gap: .45rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: .6rem .9rem; min-height: 44px; cursor: pointer; }
-  .ajustes-btn:hover { border-color: var(--fg-2); }
+  .ajustes-btn { display: inline-flex; align-items: center; gap: .45rem; font: 500 .9375rem/1 var(--ui); color: var(--fg-2); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: .6rem .9rem; min-height: 44px; cursor: pointer; }
+  .ajustes-btn:hover { color: var(--fg); }
   .ajustes-btn[aria-expanded="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   @media (max-width: 519px) { .ajustes-btn { padding: .6rem .7rem; } .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
   .aa { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: -.04em; font-size: 1.1rem; line-height: .8; }
@@ -83,7 +83,7 @@ const more = [
   .ajustes {
     position: fixed; inset: auto 0 0 0; z-index: 40;
     max-height: max(58vh, min(20rem, 82vh)); max-height: max(58dvh, min(20rem, 82dvh)); overflow-y: auto; overscroll-behavior: contain;
-    background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: 16px 16px 0 0;
+    background: var(--bg); color: var(--fg); border-top: 1px solid var(--rule); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     padding: 0 16px calc(1rem + env(safe-area-inset-bottom));
   }
   .ajustes[hidden] { display: none; }
@@ -91,7 +91,7 @@ const more = [
   h2 { font: var(--title-weight) 1.4rem/1 var(--display); letter-spacing: var(--title-tracking); margin: 0; }
   h2:focus { outline: none; }
   h2:focus-visible { outline: 2px solid var(--focus); }
-  .ajustes-close, .ajustes-reset, .mas summary { font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: .7rem 1rem; min-height: 44px; cursor: pointer; }
+  .ajustes-close, .ajustes-reset, .mas summary { font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: .7rem 1rem; min-height: 44px; cursor: pointer; }
   .ajustes-reset { width: 100%; margin-top: .75rem; }
 
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; position: relative; }
@@ -113,14 +113,14 @@ const more = [
   .themes input:focus-visible ~ .sw { outline: 2px solid var(--focus); outline-offset: 6px; }
 
   .ajustes-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: .9rem 0; }
-  .size { display: flex; align-items: center; border: 1px solid var(--rule); border-radius: 10px; }
-  .size button { width: 44px; min-height: 44px; padding: 0; font: 650 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+  .size { display: flex; align-items: center; border: 1px solid var(--rule); border-radius: var(--r); }
+  .size button { width: 44px; min-height: 44px; padding: 0; font: 650 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 0; border-radius: var(--r); cursor: pointer; }
   .size button:last-child { font-size: 1.2rem; }
   .size button[aria-disabled="true"] { opacity: .4; cursor: default; }
   output { min-width: 3rem; text-align: center; font: 400 .8125rem/1 var(--ui); font-variant-numeric: tabular-nums; }
   @media (max-width: 359px) { .ajustes-row { grid-template-columns: minmax(0, 1fr); } .size { justify-content: space-between; } }
 
-  .opts { display: flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .opts { display: flex; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
   .opts label { flex: 1 1 auto; }
   .opts span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .4rem .35rem; font: 500 .875rem/1.15 var(--ui); color: var(--fg-2); text-align: center; border-left: 1px solid var(--rule); }
   .opts label:first-child span { border-left: 0; }
@@ -139,7 +139,7 @@ const more = [
 
   /* Desktop: a popover under the button, same controls, pointer-sized. */
   @media (min-width: 900px) {
-    .ajustes { position: absolute; inset: calc(100% + .25rem) var(--gutter) auto auto; width: 25rem; max-height: calc(100vh - 7rem); border: 1px solid var(--rule); border-radius: 14px; padding: 0 1.25rem 1.25rem; }
+    .ajustes { position: absolute; inset: calc(100% + .25rem) var(--gutter) auto auto; width: 25rem; max-height: calc(100vh - 7rem); border: 1px solid var(--rule); border-radius: var(--r-bar); padding: 0 1.25rem 1.25rem; }
   }
 </style>
 

@@ -22,7 +22,7 @@ const [user, host] = spelled(card.mail, lang);
 const [site, path] = code.url.replace('https://', '').split(/(?<=\/)/);
 const out = { target: '_blank', rel: 'noopener noreferrer' };
 ---
-<Base title={t.page} description={`${name}: ${t.role}.`} lang={lang} noindex bare>
+<Base title={t.page} description={`${name}: ${t.role}.`} lang={lang} noindex bare ogImage={`/og${t.path.slice(0, -1)}.png`} ogAlt={`${name}: ${t.role}`}>
   <div class="bc" data-card>
     <div class="bc-top">
       <a class="bc-mark" href="/" aria-label={t.home}><Net name="mark" logo /></a>
@@ -70,33 +70,33 @@ const out = { target: '_blank', rel: 'noopener noreferrer' };
   .bc-mark { display: flex; align-items: center; min-height: 44px; }
   .bc-mark :global(.net) { width: 42px; height: 31.5px; }
   nav { display: flex; gap: 1rem; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 .9375rem/1 var(--ui); color: var(--hue); text-underline-offset: .2em; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 .9375rem/1 var(--ui); color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
   nav a[aria-current] { color: var(--fg); font-weight: 600; text-decoration: none; }
 
   /* A card in the hand: two sides, turned over by a tap. */
   .stage { position: relative; perspective: 1100px; }
   .both { position: relative; pointer-events: none; aspect-ratio: 1.55; transform-style: preserve-3d; transition: transform var(--dur-page) var(--ease); }
   [data-over] .both { transform: rotateY(180deg); }
-  .face { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; border: 1px solid var(--rule); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-sheet); border: 1px solid var(--rule); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .front { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; background: var(--panel); }
   .bc-net { position: absolute; top: -26px; right: -40px; width: 70%; pointer-events: none; }
   .bc-net :global(.net) { width: 100%; height: auto; }
   h1 { position: relative; margin: 0 0 .5rem; font: var(--display-weight) clamp(2rem, 9vw, 2.5rem)/.95 var(--display); letter-spacing: -.05em; text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
   .front p { position: relative; margin: 0; font: 400 .9375rem/1.35 var(--ui); color: var(--fg-2); text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
-  .front p a { pointer-events: auto; color: var(--hue); text-underline-offset: .2em; }
+  .front p a { pointer-events: auto; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
   .back { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem; padding: .5rem .75rem .5rem .5rem; background: #fff; color: #15171a; transform: rotateY(180deg); }
   .back svg { height: min(15rem, 58vw); aspect-ratio: 1; }
   .back p { margin: 0; font: 400 .875rem/1.35 var(--ui); color: #5a5f66; }
   .back b { display: block; margin-bottom: .25rem; font-size: 1.125rem; color: #15171a; }
   /* The whole card is the button: it lies under the drawing, which lets every tap through
      except the ones on its link. */
-  .flip { position: absolute; inset: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+  .flip { position: absolute; inset: 0; border: 0; border-radius: var(--r-sheet); background: none; cursor: pointer; }
   .hint { margin: .5rem 0 0; text-align: center; font: 400 .8125rem/1.4 var(--ui); color: var(--fg-2); }
 
-  .save { width: 100%; min-height: 52px; margin-top: .9rem; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); font: 600 1.0625rem/1 var(--ui); cursor: pointer; }
+  .save { width: 100%; min-height: 52px; margin-top: .9rem; border: 0; border-radius: var(--r); background: var(--fg); color: var(--bg); font: 600 1.0625rem/1 var(--ui); cursor: pointer; }
   .save:hover { opacity: .88; }
   ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
-  li > * { display: block; box-sizing: border-box; width: 100%; height: 100%; min-height: 60px; padding: .6rem .9rem; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--fg); font: 600 1rem/1.35 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
+  li > * { display: block; box-sizing: border-box; width: 100%; height: 100%; min-height: 60px; padding: .6rem .9rem; border: 1px solid var(--rule); border-radius: var(--r); background: none; color: var(--fg); font: 600 1rem/1.35 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
   li > :hover { border-color: var(--fg-2); }
   small { display: block; font-weight: 400; font-size: .8125rem; color: var(--fg-2); overflow-wrap: anywhere; }
   /* Without scripts the card is its front, with the address written out. */

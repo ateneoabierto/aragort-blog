@@ -44,6 +44,8 @@
   --em-style: italic; --em-weight: 400;
   --ease: cubic-bezier(.2, 0, 0, 1); --dur-ui: 140ms; --dur-draw: 220ms; --dur-page: 280ms;
   --gutter: 16px;
+  /* One corner per kind of thing: a control, a control inside another, a bar that floats, a sheet. */
+  --r: 10px; --r-in: 7px; --r-bar: 14px; --r-sheet: 16px;
   /* Footer: the row every item centres on, and the size of its marks. */
   --foot-row: 44px;
   --foot-icon: 21px;
@@ -158,7 +160,8 @@ a { color: inherit; }
    the document and the phone scrolled sideways. */
 .visually-hidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 /* An address is a button that reads as a link (Mail.astro). */
-.mail { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.mail { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.mail::after { content: ""; position: absolute; inset: -12px -4px; } /* the finger's target */
 .mail:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
 /* External links: the arrow is glued to the last word and never underlined. */
 .ext-tail { white-space: nowrap; }
@@ -215,6 +218,7 @@ a { color: inherit; }
    On paper white is the page, so there the star fills in its own azul instead. Eight
    solid points among hollow rings is the same reading; a white core would be nothing. */
 .net[data-flag] circle[data-star] { fill: var(--star); }
+.net[data-dim] circle[data-star]:not(.on) { fill: var(--bg); } /* unread is hollow, stars too */
 
 .net :is(line, circle).on, .net :is(line, circle).path { stroke: var(--hue-ui); stroke-opacity: 1; }
 .net circle:is(.on, .path) { fill: var(--hue-ui); }
@@ -232,6 +236,9 @@ a { color: inherit; }
 .net[data-logo] circle:not([data-logo-hue]) { fill: var(--bg); stroke: var(--fg); stroke-opacity: var(--net-alpha); }
 .net[data-logo] :is(line, circle)[data-logo-hue] { stroke: var(--logo-hue); stroke-opacity: 1; }
 .net[data-logo] circle[data-logo-hue] { fill: var(--logo-hue); }
+
+/* The rail is painted as you read (reading.ts), each part easing into its colour. */
+.net.live :is(line, circle) { transition: stroke var(--dur-ui) var(--ease), fill var(--dur-ui) var(--ease), stroke-opacity var(--dur-ui) var(--ease); }
 
 /* Moving between pages: cross-document View Transitions, CSS only.
    Titles and nets stay on their own pages instead of flying as scaled snapshots. The
@@ -272,7 +279,7 @@ main:focus { outline: none; }
 .site .tick[hidden] { display: none; }
 /* The label: number and title, under the line, in the panel's chrome so it reads as a
    thing that opened rather than as text lying on the page. */
-.site .tick .tt { position: absolute; top: 15px; left: 50%; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
+.site .tick .tt { position: absolute; top: 15px; left: 50%; transform: translateX(calc(-50% + var(--tt-shift, 0px))) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .site .tick[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
 .site .tick[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
 .site .tick[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }
