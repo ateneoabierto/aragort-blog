@@ -9,6 +9,7 @@ import { getPosts, type Post } from '../../lib/collection';
 import { formatDateEs } from '../../lib/posts';
 import { postVersion, versionLine } from '../../lib/versions';
 import { servedMarkdown } from '../../lib/raw';
+import { LICENCE } from '../../lib/licence';
 import '../../styles/post.css';
 
 export const getStaticPaths = (async () => {
@@ -39,6 +40,7 @@ const filename = `${post.id}.md`;
         <span class="hue-dot" aria-hidden="true" style={`view-transition-name: dot-${post.slug}`}></span>
         <time datetime={post.date}>{formatDateEs(post.date)}</time> · {post.minutes} min de lectura
         {post.draft && <span> · borrador</span>}
+        <span class="on-paper"> · David Aragort</span>
       </p>
       <h1>{post.title}</h1>
       <div class="acts">
@@ -78,7 +80,11 @@ const filename = `${post.id}.md`;
            the notes (note-panel.ts), this text, who writes it, what to read next. -->
       <section class="post-end end-sec" aria-labelledby="end-k">
         <h2 class="sec-k" id="end-k">Este texto</h2>
-        <p><a href={`/escritos/${post.slug}.md`} data-view="md">Ver en Markdown</a></p>
+        <!-- Shown by share.ts where the browser can do each one. -->
+        <button type="button" class="act" data-act="share" hidden>Compartir</button>
+        <button type="button" class="act" data-act="link" data-done="Enlace copiado" hidden><span aria-live="polite">Copiar enlace</span></button>
+        <button type="button" class="act" data-act="pdf" hidden>Guardar en PDF</button>
+        <a href={`/escritos/${post.slug}.md`} data-view="md">Ver en Markdown</a>
         {version && <p>{version}</p>}
       </section>
       <Signature>
@@ -90,6 +96,7 @@ const filename = `${post.id}.md`;
         <p><a href="/">Todos los escritos</a></p>
       </section>
     </div>
+    <p class="on-paper">David Aragort, {post.date.slice(0, 4)}. {LICENCE.name}. {new URL(`/escritos/${post.slug}/`, Astro.site).href}</p>
     <section class="voz" data-voz aria-label="Lectura en voz alta" hidden>
       <p><b data-voz-title></b><span data-voz-count></span><span data-voz-status role="status"></span></p>
       <button type="button" data-voz-prev aria-label="Frase anterior"><span aria-hidden="true">‹</span></button>
@@ -121,6 +128,9 @@ const filename = `${post.id}.md`;
 </script>
 
 <script>
+  import { copyFrom, initShare } from '../../scripts/share';
+  initShare(document.querySelector<HTMLElement>('.post')!);
+
   /* Ver en Markdown: the real source, in place. It is asked for at the end of the text, so the
      source opens at its top, and "Volver al texto" returns to where it was asked. Without JS
      (or on a modified click) it is a plain link to the .md. */
@@ -142,15 +152,7 @@ const filename = `${post.id}.md`;
   /* Copiar: the same text the .md download gives (source plus licence line). */
   const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
   const text = document.querySelector<HTMLElement>('.source pre')?.textContent ?? '';
-  let reset = 0;
-  copy?.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(text); } catch { return; }
-    const label = copy.querySelector('span')!;
-    copy.dataset.state = 'done';
-    label.textContent = 'Copiado';
-    clearTimeout(reset);
-    reset = window.setTimeout(() => { delete copy.dataset.state; label.textContent = 'Copiar'; }, 2000);
-  });
+  copy?.addEventListener('click', () => { void copyFrom(copy, text); });
 </script>
 
 <script>

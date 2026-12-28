@@ -51,6 +51,10 @@ A post is **v1 when published**. Each commit to its file **after the filename da
 **Dokploy must build with full git history.** In a shallow clone (depth 1, the usual CI default), or with no git at all, the history is incomplete. The site then shows **no version line at all**, never a wrong number. For the deploy step: set the Dokploy application's clone to full depth, or run `git fetch --unshallow` before `npm run build`. The Docker build keeps `.git` in its context for this reason (see `.dockerignore`) and installs `git` in the build stage.
 
 
+### Sharing, quoting and paper
+
+"Este texto", after the last line, offers Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each button is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
+
 ### A hue per post
 
 Each post owns one of the three colours of the Venezuelan flag, in the order they appear on it: `amarillo`, `azul`, `rojo`. They are muted to the page's palette — a quiet reference, not a flag drawn on the screen. Set one with `hue:` in the frontmatter, or leave it out: it is then assigned from the slug by a hash (`src/lib/hue.ts`), stable across builds and independent of post order. The order never shuffles.

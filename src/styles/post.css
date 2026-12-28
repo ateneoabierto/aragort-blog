@@ -74,11 +74,18 @@
    a mono label, the same width and air), so the label is what tells them apart. */
 .end-sec, .refs { max-width: 44rem; margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); font: 400 1rem/1.5 var(--ui); color: var(--fg-2); }
 .end-sec p { margin: 0; }
-.end-sec a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
-.end-sec a:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
-.end-sec a[hidden] { display: none; }
+.end-sec :is(a, .act) { display: inline-flex; align-items: center; min-height: 44px; color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.end-sec :is(a, .act):hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
+.end-sec :is(a, .act)[hidden] { display: none; }
+/* What the reader can do with the text: buttons that read as the links beside them. The
+   word a button changes to is laid out under it from the start, so nothing moves. */
+.act { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.act[data-done] { flex-direction: column; justify-content: center; align-items: flex-start; }
+.act[data-done]::after { content: attr(data-done) / ""; height: 0; overflow: hidden; visibility: hidden; }
 .post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: .9375rem; }
-.post-end .sec-k { flex: 0 0 100%; margin-bottom: .25rem; }
+.post-end > :is(.sec-k, p) { flex: 0 0 100%; }
+.post-end .sec-k { margin-bottom: .25rem; }
+.on-paper { display: none; }
 /* The one invitation among them: the next title, in the size of a title. */
 .end-sec .next a { display: inline; font: var(--display-weight) clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)/1.05 var(--display); letter-spacing: var(--title-tracking); color: var(--fg); text-decoration: none; }
 .end-sec .next a:hover { text-decoration: underline 2px var(--hue); }
@@ -147,11 +154,22 @@
 .voz button:focus-visible { outline-color: var(--bg); outline-offset: -4px; }
 .voz button[aria-disabled="true"] { opacity: .45; cursor: default; }
 .voz .voz-rate { font-size: .9375rem; }
+/* Citar: with words selected, a bar like the player's. By the words with a mouse; at the foot
+   of the screen on a phone, clear of the menu the phone itself opens. */
+.cita { position: fixed; z-index: 28; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 4px; background: var(--fg); color: var(--bg); border-radius: var(--r-bar); animation: panel-in var(--dur-draw) var(--ease); }
+.cita[hidden] { display: none; }
+.cita button { flex: 1 0 auto; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); white-space: nowrap; color: inherit; background: none; border: 0; border-radius: var(--r); cursor: pointer; }
+.cita button:focus-visible { outline-color: var(--bg); outline-offset: -4px; }
+@media (min-width: 640px) { .cita { left: 50%; right: auto; width: 24rem; margin-left: -12rem; } }
+.cita.by-text { width: auto; margin: 0; position: absolute; right: auto; bottom: auto; transform-origin: 50% 100%; animation: cita-in var(--dur-ui) var(--ease); }
+@keyframes cita-in { from { opacity: 0; transform: scale(.95); } }
+/* The words a quoted link opens on. */
+.prose ::target-text { background-color: color-mix(in srgb, var(--hue) 34%, var(--bg)); color: inherit; }
 .voz svg { width: 16px; height: 16px; fill: currentColor; }
 .voz [data-state="playing"] .i-play, .voz [data-state="paused"] .i-pause { display: none; }
 @media (max-width: 359px) { .voz button { width: 38px; } }
 @media (min-width: 640px) { .voz { left: 50%; right: auto; width: 30rem; margin-left: -15rem; } }
-body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(safe-area-inset-bottom)); }
+body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .prose .is-speaking { background: var(--panel); box-shadow: -.5rem 0 0 var(--panel), .5rem 0 0 var(--panel); }
 
 /* Rail nodes take their own band's colour as reading reaches them (global.css); the dot
@@ -287,3 +305,28 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume) { bottom: calc(80px + env(saf
 /* Reduced motion: the dock simply appears, no slide and no magnification. */
 @media (prefers-reduced-motion: reduce) { .rail-toc li, .rail-toc a, .rail-toc .ttl, .rail-toc .num, .rail-dot { transition: none; } }
 :root[data-motion="reduce"] .rail-toc li, :root[data-motion="reduce"] .rail-toc a, :root[data-motion="reduce"] .rail-toc .ttl, :root[data-motion="reduce"] .rail-toc .num, :root[data-motion="reduce"] .rail-dot { transition: none; }
+
+/* On paper, and in a PDF: the title, the text and its notes. The notes are the list at the
+   end (share.ts opens it), so the ones among the paragraphs go; without JS those stay. */
+@media print {
+  .post-head { display: block; padding: 0 0 1.5rem; }
+  .post-head h1 { font-size: 30pt; max-width: none; margin-top: .5rem; }
+  .post-head .hue-dot, .back, .acts, .rail, .thread, .end-sec, .post .who, .voz, .cita, .nota-panel, .resume { display: none !important; }
+  .encorto { padding: 0 0 0 1rem; border-left: 2px solid var(--rule); max-width: none; break-inside: avoid; }
+  .encorto::before { display: none; }
+  .post-grid, .prose { display: block; }
+  .prose { max-width: none; padding: 0; font-size: calc(11pt * var(--scale)); }
+  :root[data-focus="on"] .prose > * { color: var(--fg-read) !important; }
+  .js .prose .note { display: none; }
+  .prose > h2::before { position: static; margin-bottom: .45em; }
+  .prose p, .prose li, .refs li { orphans: 3; widows: 3; }
+  .prose :is(h2, h3, h4) { break-after: avoid; }
+  .prose :is(h2, h3, h4, blockquote, tr, img, .net-hr) { break-inside: avoid; }
+  .prose strong { box-shadow: none; }
+  .refs { max-width: none; font-size: 9pt; color: var(--fg-read); }
+  .refs summary { min-height: 0; margin: 0; break-after: avoid; }
+  .refs summary::after { display: none; }
+  .refs li { grid-template-columns: 2.2rem minmax(0, 1fr); padding: .2rem 0; }
+  .on-paper { display: inline; }
+  p.on-paper { display: block; margin: 2rem 0 0; font-size: 9pt; color: var(--fg-2); }
+}

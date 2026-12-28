@@ -353,10 +353,17 @@ decoration that means nothing.
   and footer carry it. On posts it sits flush with the text column; on the landing it
   lines up with the post titles and carries the thread's terminal station on its rule.
 - **The end of a post:** one section per thing, and each says what it is. "Notas", "Este
-  texto" (Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
+  texto" (Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
   share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
   item goes in the section it belongs to or gets its own. Only "Sigue leyendo" speaks up,
   with the next title at title size.
+- **Citar:** selecting three words or more of the text offers "Copiar cita" (and "Compartir
+  cita" where the browser shares): the words, the author, the title and a link that opens on
+  them, marked in the hue. The bar is the player's: beside the words with a mouse, at the
+  foot of the screen on a phone, clear of the phone's own menu.
+- **On paper:** a post prints as its title, "Las tres ideas", the text and all its notes as
+  a list, then author, licence and address, in dark ink on white from any theme. The
+  reader's typeface and text size are kept. Nothing of the site around it is printed.
 - **Footer:** set apart by a rule the width of the page, because it belongs to the site and
   not to the text. The mark, "David Aragort" and three icon links, all on one centre line (the
   mark sits in a box the height of an icon link and pinned to the top of the row) —
