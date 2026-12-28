@@ -59,15 +59,16 @@
 @keyframes node-pass { 50% { transform: scale(1.15); } }
 .entry .node.pulse { animation: node-pass var(--dur-draw) var(--ease) 1; }
 /* The thread ends at the last text on show: its line stops at that station, over a
-   transverse bar twice as wide as the disc. The bar rests in the net colour and turns to
+   transverse bar twice as wide as the disc, and beneath it. The bar rests in the net colour and turns to
    full --fg when the station is reached. */
 .entry { --at: calc(var(--entry-pt) + .6125rem); } /* the station's centre: half a date line down */
 .entry:not(:has(~ .entry:not([hidden]))):not(.intro)::before { bottom: auto; height: var(--at); }
-.entry:not(:has(~ .entry:not([hidden]))):not(.intro)::after { content: ""; position: absolute; left: calc(6px - var(--list-indent) - var(--station-d)); top: calc(var(--at) - var(--track-w) / 2); width: calc(2 * var(--station-d)); height: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
+.entry:not(:has(~ .entry:not([hidden]))):not(.intro)::after { content: ""; position: absolute; z-index: -1; left: calc(6px - var(--list-indent) - var(--station-d)); top: calc(var(--at) - var(--track-w) / 2); width: calc(2 * var(--station-d)); height: var(--track-w); background: var(--net); opacity: var(--track-alpha); }
 .entry.is-reached::after { background: var(--fg) !important; opacity: 1 !important; }
-/* The first station: who writes. Its centre is the site's amarillo, not a post's hue. */
+/* The first station: who writes. An open ring in the text colour, and its link too: the
+   hues down the thread are the posts', and their order starts at the first one. */
 .entries ol { list-style: none; margin: 0; padding: 0; }
-.entry.intro { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); padding-bottom: 1.5rem; }
+.entry.intro { --hue: var(--fg); --hue-ui: var(--fg); padding-bottom: 1.5rem; }
 .intro .sec-k { position: relative; margin: 0; line-height: 1.225rem; }
 .intro p { max-width: 34em; margin: .35rem 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--fg-2); }
 .intro b { font-weight: 600; color: var(--fg); }

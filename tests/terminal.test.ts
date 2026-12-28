@@ -20,3 +20,12 @@ it('ends in a quiet bar centred under that station, which turns to ink when reac
 it('never runs the route onto the footer', () => {
   expect(indexRules).not.toMatch(/[^{}]*\.site-foot[^{}]*\{/);
 });
+
+it('keeps that bar beneath the station, never across it', () => {
+  expect(indexRules).toMatch(new RegExp(`${last}::after\\s*\\{[^}]*z-index:\\s*-1`));
+});
+
+it('leaves the flag order to the posts: who writes takes no hue', () => {
+  const intro = indexRules.match(/\.entry\.intro\s*\{[^}]*\}/)![0];
+  expect(intro).toMatch(/--hue:\s*var\(--fg\);\s*--hue-ui:\s*var\(--fg\)/);
+});
