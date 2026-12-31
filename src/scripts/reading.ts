@@ -166,6 +166,16 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     numberTops = h ? spread(wanted.map((y) => y * h), Math.max(0, roof), h, 44).map((y) => y / h) : wanted;
     tocLinks.forEach((a, i) => { a.parentElement!.style.top = `${((numberTops[i] ?? 0) * 100).toFixed(2)}%`; });
   };
+  // A browser can repeat a pointer's last position when the page moves under it. Only a new
+  // position is the reader's hand.
+  let lastPoint = '';
+  const moved = (e: Event) => {
+    const { clientX, clientY } = e as PointerEvent;
+    const point = `${clientX},${clientY}`;
+    const is = point !== lastPoint;
+    lastPoint = point;
+    return is;
+  };
   let ticks: HTMLElement[] = [];
   let host: HTMLElement | null = null;
   let openTimer = 0;
@@ -203,14 +213,15 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     const dockMq = matchMedia('(min-width: 1000px)');
     // The chapter being reached for, in the header where the post's title was, with the
     // minutes still under it. It never lies on the text, so it may stay as long as the
-    // reader holds it: under the finger first, then the keyboard's, then the mouse's.
+    // reader holds it. The last input used wins: Tab clears what a pointer left behind, and
+    // the pointer takes over again when it moves.
     const cap = siteHeader.querySelector<HTMLElement>('[data-cap]');
     let scrubTick: HTMLElement | null = null;
     let openTick: HTMLElement | null = null;
     let focusTick: HTMLElement | null = null;
     let hoverTick: HTMLElement | null = null;
     const preview = () => {
-      const i = mountedHost.inert ? -1 : ticks.indexOf((scrubTick ?? openTick ?? focusTick ?? hoverTick)!);
+      const i = mountedHost.inert ? -1 : ticks.indexOf((scrubTick ?? openTick ?? hoverTick ?? focusTick)!);
       siteHeader.classList.toggle('previewing', i >= 0 && !!cap);
       if (i < 0 || !cap) return;
       cap.querySelector('b')!.textContent = String(i + 1).padStart(2, '0');
@@ -228,12 +239,15 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     on(mountedHost, 'focusin', (e: Event) => {
       const t = (e.target as Element).closest<HTMLElement>('.tick');
       focusTick = t?.matches(':focus-visible') ? t : null;
+      if (focusTick) { hoverTick = null; hideScrubTick(); press(null); }
       preview();
     });
     on(mountedHost, 'focusout', () => { focusTick = null; preview(); });
     // A finger keeps "hovering" the last thing it touched, so only a mouse counts.
-    on(mountedHost, 'pointerover', (e: Event) => {
-      hoverTick = (e as PointerEvent).pointerType === 'mouse' ? (e.target as Element).closest<HTMLElement>('.tick') : null;
+    on(mountedHost, 'pointermove', (e: Event) => {
+      if ((e as PointerEvent).pointerType !== 'mouse' || pointerId !== null || !moved(e)) return;
+      hoverTick = (e.target as Element).closest<HTMLElement>('.tick');
+      if (openTick && hoverTick && hoverTick !== openTick) press(null);
       preview();
     });
     on(mountedHost, 'pointerleave', () => { hoverTick = null; preview(); });
@@ -368,8 +382,8 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
       site.classList.toggle('reading', !e!.isIntersecting && e!.boundingClientRect.top < 0));
     titleObserver.observe(h1);
   }
-  // The rail names one chapter at a time: the one nearest the pointer, or else the one the
-  // keyboard is on. The rest keep their numbers, and nothing reaches the prose.
+  // The rail names one chapter at a time: the one nearest the pointer or the one the
+  // keyboard is on, whichever was used last. The rest keep their numbers, and nothing reaches the prose.
   const dock = root.querySelector<HTMLElement>('.rail');
   const items = tocLinks.map((a) => a.parentElement as HTMLElement);
   let near: HTMLElement | null = null;
@@ -377,6 +391,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
   const name = () => items.forEach((li) => li.classList.toggle('is-open', li === (near ?? focused)));
   if (dock && items.length) {
     const point = (e: Event) => {
+      if (!moved(e) && e.type === 'pointermove') return;
       const y = (e as PointerEvent).clientY;
       const away = (li: HTMLElement) => { const r = li.getBoundingClientRect(); return Math.abs(y - r.top - r.height / 2); };
       near = items.reduce((a, b) => (away(b) < away(a) ? b : a));
@@ -388,6 +403,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     on(dock, 'focusin', (e: Event) => {
       const a = e.target as HTMLElement;
       focused = a.matches(':focus-visible') ? a.closest('li') : null;
+      if (focused) near = null;
       name();
     });
     on(dock, 'focusout', () => { focused = null; name(); });

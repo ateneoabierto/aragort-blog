@@ -63,6 +63,20 @@ describe('on the rail', () => {
     expect(open(items)).toEqual([false, false, false]);
   });
 
+  it('follows the last input used: Tab takes the title from a parked pointer, and moving takes it back', () => {
+    const { items, rail } = mount(true);
+    rail.dispatchEvent(pointer('pointermove', { y: 305 }));
+    items[0]!.querySelector('a')!.focus();
+    expect(open(items)).toEqual([true, false, false]);
+    items[1]!.querySelector('a')!.focus();
+    expect(open(items)).toEqual([false, true, false]);
+    // The page scrolling under a still mouse is not the reader moving it.
+    rail.dispatchEvent(pointer('pointermove', { y: 305 }));
+    expect(open(items)).toEqual([false, true, false]);
+    rail.dispatchEvent(pointer('pointermove', { y: 304 }));
+    expect(open(items)).toEqual([false, false, true]);
+  });
+
   it('never opens them all from the stylesheet, and keeps the names for a screen reader', () => {
     expect(post).not.toMatch(/\.rail:(hover|focus-within)/);
     const rest = post.match(/\.rail-toc \.ttl \{([^}]*)\}/)?.[1] ?? '';
@@ -128,12 +142,49 @@ describe('in the header', () => {
     expect(shown(site, cap)).toBe('01 Uno');
     ticks[0]!.blur();
     expect(shown(site, cap)).toBeNull();
-    ticks[2]!.dispatchEvent(pointer('pointerover', {}, 'touch'));
+    ticks[2]!.dispatchEvent(pointer('pointermove', { x: 1 }, 'touch'));
     expect(shown(site, cap)).toBeNull();
-    ticks[2]!.dispatchEvent(pointer('pointerover', {}));
+    ticks[2]!.dispatchEvent(pointer('pointermove', { x: 2 }));
     expect(shown(site, cap)).toBe('03 Tres');
     document.querySelector('.ticks')!.dispatchEvent(pointer('pointerleave', {}));
     expect(shown(site, cap)).toBeNull();
+  });
+
+  it('follows the last input used, whichever way they are mixed', () => {
+    const { ticks, site, cap } = mount(false);
+    const strip = document.querySelector<HTMLElement>('.scrub-strip')!;
+    box(strip, 0, 24);
+    Object.defineProperty(strip, 'setPointerCapture', { configurable: true, value: () => {} });
+    vi.stubGlobal('scrollTo', () => {});
+    // hover, then Tab, then the mouse again on the same notch
+    ticks[2]!.dispatchEvent(pointer('pointermove', { x: 1 }));
+    ticks[0]!.focus();
+    expect(shown(site, cap)).toBe('01 Uno');
+    ticks[2]!.dispatchEvent(pointer('pointermove', { x: 1 }));
+    expect(shown(site, cap)).toBe('01 Uno');
+    ticks[2]!.dispatchEvent(pointer('pointermove', { x: 2 }));
+    expect(shown(site, cap)).toBe('03 Tres');
+    // a tap still naming its chapter, then Tab
+    ticks[1]!.dispatchEvent(pointer('pointerdown', { x: 240 }, 'touch'));
+    ticks[1]!.dispatchEvent(pointer('pointerup', { x: 240 }, 'touch'));
+    expect(shown(site, cap)).toBe('02 Dos');
+    ticks[2]!.focus();
+    expect(shown(site, cap)).toBe('03 Tres');
+    // a tap still naming its chapter, then the mouse on another
+    ticks[1]!.dispatchEvent(pointer('pointerdown', { x: 240 }));
+    ticks[1]!.dispatchEvent(pointer('pointerup', { x: 240 }));
+    ticks[0]!.dispatchEvent(pointer('pointermove', { x: 5 }));
+    expect(shown(site, cap)).toBe('01 Uno');
+    // a scrub, Tab in the middle of it, and the scrub going on
+    strip.dispatchEvent(pointer('pointerdown', { x: 100 }, 'touch'));
+    strip.dispatchEvent(pointer('pointermove', { x: 300 }, 'touch'));
+    expect(shown(site, cap)).toBe('02 Dos');
+    ticks[0]!.focus();
+    expect(shown(site, cap)).toBe('01 Uno');
+    strip.dispatchEvent(pointer('pointermove', { x: 310 }, 'touch'));
+    expect(shown(site, cap)).toBe('02 Dos');
+    strip.dispatchEvent(pointer('pointerup', { x: 310 }, 'touch'));
+    expect(shown(site, cap)).toBe('01 Uno');
   });
 
   it('has no label floating over the text, and gives the slot back when disposed', () => {
