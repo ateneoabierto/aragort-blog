@@ -53,7 +53,7 @@ A post is **v1 when published**. Each commit to its file **after the filename da
 
 ### Sharing, quoting and paper
 
-"Este texto", after the last line, offers Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each button is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
+"Este texto", after the last line, offers "Guardar el original (.md)", which downloads the served `.md` under its repo file name: a plain link without JS, and with it the same bytes from the source text in the page, so it works offline (`offerOriginal` in `src/scripts/share.ts`). Under it, Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each of these buttons is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
 
 ### A hue per post
 

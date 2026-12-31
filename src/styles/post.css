@@ -86,6 +86,15 @@
 .post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: .9375rem; }
 .post-end > :is(.sec-k, p) { flex: 0 0 100%; }
 .post-end .sec-k { margin-bottom: .25rem; }
+/* The one main action here: the file the text was written in, with its name and its size. */
+.post-end .keep { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .5rem 0 .75rem; }
+.post-end a.original { min-height: 52px; padding: 0 1.25rem; border-radius: var(--r); background: var(--fg); color: var(--bg); font: 600 1rem/1 var(--ui); text-decoration: none; }
+.post-end a.original:hover { opacity: .88; }
+.post-end a.original:focus-visible { border-radius: var(--r); }
+.file-name { font: 400 .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.file-name span { white-space: nowrap; }
+/* Looking at the source belongs with which edition it is. */
+.edition { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 .on-paper { display: none; }
 /* The one invitation among them: the next title, in the size of a title. */
 .end-sec .next a { display: inline; font: var(--display-weight) clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)/1.05 var(--display); letter-spacing: var(--title-tracking); color: var(--fg); text-decoration: none; }

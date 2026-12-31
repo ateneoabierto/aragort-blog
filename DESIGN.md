@@ -317,14 +317,14 @@ decoration that means nothing.
   another. Without JS the rail has no numbers and "Capítulos" stays under the title.
   On a phone and a tablet the chapters are the notches on the header's line, and while one is
   pressed, focused or scrubbed **its number and title stand in the header, where the post's
-  title was**, with the minutes still under them. Nothing floats over the text. From 1100px, footnotes
-  move into a 14rem margin column; below that a tap on the number opens the note at the
+  title was**, with the minutes still under them. Nothing floats over the text.
+  From 1100px, footnotes move into a 14rem margin column; below that a tap on the number opens the note at the
   bottom. A note number never opens the line it sits on. After the text, a closed "Notas (n)"
   lists them all. The Markdown view has "Copiar" beside the file link.
   **The text starts on the first screen:** above it stand only the date and minutes, the
   title, one row with "Escuchar" and "Capítulos" (on desktop "Escuchar" sits beside the
-  date and the rail carries the chapters) and "Las tres ideas". "Ver en Markdown" and the last edition,
-  said in words, come after the last line.
+  date and the rail carries the chapters) and "Las tres ideas". The original file, "Ver en Markdown" and the last
+  edition, said in words, come after the last line.
 - **Página no encontrada:** the landing with its line cut. The wire leaves the net and ends in
   a loose, open node; a new line starts at "Puedes seguir por aquí" and runs, at full
   strength, through a station per post. The loose wire is drawn in the net's own units.
@@ -364,10 +364,16 @@ decoration that means nothing.
   sentence and the way through to "Sobre mí". No mark: the header and footer carry it. The
   landing says the same at its first station.
 - **The end of a post:** one section per thing, and each says what it is. "Notas", "Este
-  texto" (Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
+  texto" (the original file, Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
   share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
   item goes in the section it belongs to or gets its own. Only "Sigue leyendo" speaks up,
   with the next title at title size.
+- **The original file:** "Guardar el original (.md)" is the one solid button of "Este texto",
+  because it is what the site preaches: the reader keeps the same file David edits, licence
+  line included. Its real name and size stand beside it, so what lands on the device is no
+  surprise. Sharing, the link and the PDF are quiet links under it, and "Ver en Markdown", which
+  is for looking and not for keeping, goes beside the last edition. The file is made from the
+  source text already in the page, so it works with no signal; without JS it is a plain link.
 - **Back to the start:** the arrow floats only where the margin beside the content holds its
   44px and 16px on either side without touching a word: from 1312px. Narrower, it lay on the
   line being read, so there "↑ Volver al principio" is part of the page instead, where going
