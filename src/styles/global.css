@@ -22,7 +22,8 @@
   --fg: #ece9e1;
   --fg-read: #cfccc4;
   --fg-2: #9ea3aa;
-  --rule: #24272c;
+  --rule: #24272c;                /* what only divides */
+  --ctl: #64676b;                 /* the edge of what can be pressed: 3:1 against both of its sides */
   --net: #ece9e1;
   --net-alpha: .5;
   --track-alpha: .269;
@@ -61,7 +62,7 @@
 }
 /* Light ("Claro", or nothing saved on a light OS): bright off-white, graphite net. */
 :root[data-theme="light"] {
-  --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
+  --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3; --ctl: #808388;
   --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
   --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
   --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
@@ -69,7 +70,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
+    --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3; --ctl: #808388;
     --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
     --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
     --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
@@ -78,7 +79,7 @@
 }
 /* Sepia: warm paper, brown ink. */
 :root[data-theme="sepia"] {
-  --bg: #f3ead6; --panel: #e9dec5; --fg: #33291d; --fg-read: #33291d; --fg-2: #6a5943; --rule: #d6c8a8;
+  --bg: #f3ead6; --panel: #e9dec5; --fg: #33291d; --fg-read: #33291d; --fg-2: #6a5943; --rule: #d6c8a8; --ctl: #887963;
   --net: #33291d; --net-alpha: .55; --track-alpha: .349; --focus: #af7a19; --link: #805a13;
   --mark: rgba(226, 166, 56, .34); --mark-hover: rgba(226, 166, 56, .55);
   --wall: #fbf6e7; --cast: #4a3212; --cast-a: .22; --up: #fbf4e4; --edge: #fffaf0; --near: rgba(74, 50, 18, .15); --far: rgba(74, 50, 18, .32);
@@ -87,7 +88,7 @@
 /* Alto contraste: black and white, AAA body text, solid 2px link underlines, no highlight
    band and no depth: what floats is told by its border. */
 :root[data-theme="contrast"] {
-  --bg: #000000; --panel: #141414; --fg: #ffffff; --fg-read: #ffffff; --fg-2: #d0d0d0; --rule: #9a9a9a;
+  --bg: #000000; --panel: #141414; --fg: #ffffff; --fg-read: #ffffff; --fg-2: #d0d0d0; --rule: #9a9a9a; --ctl: #9a9a9a;
   --net: #ffffff; --net-alpha: .85; --track-alpha: .245; --focus: #ffc233; --link: #ffd166;
   --mark: transparent; --mark-hover: rgba(255, 209, 102, .28); --underline: 2px;
   --wall: transparent; --cast-a: 0; --up: #000000; --edge: transparent; --near: transparent; --far: transparent;
@@ -288,7 +289,7 @@ a { color: inherit; }
 :root[data-motion="reduce"]::view-transition-new(*) { animation: none !important; }
 
 /* Back to top: small, bottom-right, above the content, out of the reading column's way. */
-.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
+.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ctl); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
 .to-top:hover { border-color: var(--fg-2); }
 .to-top[hidden] { display: none; }
 main:focus { outline: none; }

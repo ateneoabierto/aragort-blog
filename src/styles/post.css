@@ -92,7 +92,7 @@
 .end-sec .next + p { margin-top: .75rem; }
 .onward.pending { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .onward.pending.show { opacity: 1; transform: none; }
-.view { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r); padding: 2px; margin-top: 2rem; background: var(--panel); }
+.view { display: inline-flex; border: 1px solid var(--ctl); border-radius: var(--r); padding: 2px; margin-top: 2rem; background: var(--panel); }
 .view { display: none; }
 .js .view { display: inline-flex; }
 .view button { font: 500 .875rem/1 var(--mono); color: var(--fg-2); background: none; border: 0; border-radius: var(--r-in); padding: .55rem .75rem; cursor: pointer; }
@@ -105,7 +105,7 @@
 .source .file a { min-width: 0; overflow-wrap: anywhere; }
 /* Copiar: an icon that turns into a check, with its word; the hue marks the done state. */
 .source .back { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; scroll-margin-top: 90px; }
-.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--r); padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
+.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--ctl); border-radius: var(--r); padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
 .source .copy:hover { border-color: var(--fg-2); }
 .source .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .source .copy .i-done { display: none; }
@@ -186,7 +186,7 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 .nota-head { position: sticky; top: 0; display: flex; align-items: center; gap: .5rem; padding: .75rem 0; background: var(--bg); }
 .nota-n { margin: 0 auto 0 0; font: 600 .9375rem/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 .nota-n:focus { outline: none; }
-.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
+.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--r); cursor: pointer; }
 .nota-head .nota-step { padding: 0; font-size: 1.4rem; }
 .nota-head button[aria-disabled="true"] { color: var(--fg-2); opacity: .5; cursor: default; }
 .nota-body { font: 400 1.0625rem/1.55 var(--ui); color: var(--fg-read); max-width: var(--measure); overflow-wrap: anywhere; }
@@ -245,8 +245,8 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 /* Under the title: Escuchar and Capítulos share a row. The chapters are one <details> over
    the whole row with its summary in the right half, so the open list takes the full width. */
 .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; margin: 1rem 0 0; max-width: 40rem; }
-.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
-.listen:hover, .toc summary:hover { border-color: var(--fg-2); }
+.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--ctl); border-radius: var(--r); cursor: pointer; }
+.listen:hover, .toc summary:hover { border-color: var(--fg); }
 .listen { display: none; grid-area: 1 / 1; align-self: start; position: relative; z-index: 1; }
 .js .listen { display: flex; }
 .listen svg { width: 13px; height: 13px; fill: currentColor; }

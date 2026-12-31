@@ -16,6 +16,7 @@ colors:
   bone-read: "#cfccc4"
   slate: "#9ea3aa"
   night-rule: "#24272c"
+  night-control: "#64676b"
   focus: "#e2a638"
   # Light ("Claro")
   paper: "#f7f6f2"
@@ -23,6 +24,7 @@ colors:
   graphite: "#15171a"
   graphite-2: "#5a5f66"
   paper-rule: "#dcdad3"
+  paper-control: "#808388"
   focus-light: "#b8801b"
   amarillo-text-light: "#8b6114"
   # Sepia
@@ -31,6 +33,7 @@ colors:
   sepia-ink: "#33291d"
   sepia-ink-2: "#6a5943"
   sepia-rule: "#d6c8a8"
+  sepia-control: "#887963"
   amarillo-text-sepia: "#805a13"
   # Alto contraste
   black: "#000000"
@@ -38,6 +41,7 @@ colors:
   white: "#ffffff"
   silver: "#d0d0d0"
   contrast-rule: "#9a9a9a"
+  contrast-control: "#9a9a9a"
   amarillo-contrast: "#ffd166"
   # Post hues: the flag's three, dark values (light/sepia/contrast values in README)
   amarillo: "#e2a638"
@@ -403,9 +407,16 @@ One corner per kind of thing, as tokens in `global.css`: `--r` (10px) for a cont
 box, `--r-in` (7px) for a control inside another, `--r-bar` (14px) for a bar that floats
 over the text, `--r-sheet` (16px) for a sheet and the business card. Circles are only for
 circles (the way back to the top, stations, theme swatches). The header's controls share
-one skin: panel, rule, muted words that turn to ink. A section's label is always the same
+one skin: panel, edge, muted words that turn to ink. A section's label is always the same
 mono line (`.sec-k`), whatever page it is on. Links are the page's hue with a faint
 underline; an address is a button that reads as one.
+
+**Two inks for lines.** `--ctl` is the edge of what can be pressed or typed in, and is at
+least 3:1 against both of its sides in every theme: the page, a panel and what floats.
+`--rule` is for lines that only divide or frame, and stays faint. They used to be one grey,
+so a button looked like a section break (1.4 to 1 on black) and could be missed. Only the
+ink tells them apart: widths, corners and shapes are the same, or the header would turn into
+a row of boxes. A new control takes `--ctl`; the line inside a group of options is a divider.
 
 ## Motion
 

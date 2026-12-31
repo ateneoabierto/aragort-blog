@@ -69,7 +69,7 @@ const { current, minutes, postTitle, progress } = Astro.props;
      while "Sobre mí" is open or is the page you are on. "Escritos" is gone from here --
      the wordmark is already the way home, and on the landing the tab only repeated the
      title under it. No transition: the tab swaps the way the toggle's buttons do, at once. */
-  nav { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); flex: none; }
+  nav { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--ctl); border-radius: var(--r); background: var(--panel); flex: none; }
   nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 .7rem; border-radius: var(--r-in); text-decoration: none; color: var(--fg-2); font-size: .9375rem; white-space: nowrap; }
   nav a:hover { color: var(--fg); }
   nav a[aria-current="page"], nav a[aria-expanded="true"] { color: var(--fg); background: var(--bg); box-shadow: 0 0 0 1px var(--rule); }
