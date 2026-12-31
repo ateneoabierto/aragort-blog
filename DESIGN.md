@@ -307,8 +307,17 @@ decoration that means nothing.
   entry's grid, so the phone list is unchanged.
 - **Post:** a single column on a phone, with a progress hairline and a closed "En este
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
-  the current one in the hue with a dot beside its node; hovering or focusing the rail opens
-  a dock: each number grows into a pill with its title, the ones near the pointer magnified. From 1100px, footnotes
+  the current one in the hue with a dot beside it. **One title opens at a time**: the chapter
+  nearest the pointer, or the one the keyboard is on. It opens over the net, right-aligned
+  against its number, in two lines at most, and the other numbers stay where they were, in
+  sight and clickable. It used to open them all at once, magnified, and that covered 157px of
+  the prose: the way to find your place hid the place. What is lost is seeing every title
+  together, which the list under the title on a phone and the headings themselves still give.
+  Two chapters that begin close together have their numbers set 44px apart, so none covers
+  another. Without JS the rail has no numbers and "Capítulos" stays under the title.
+  On a phone and a tablet the chapters are the notches on the header's line, and while one is
+  pressed, focused or scrubbed **its number and title stand in the header, where the post's
+  title was**, with the minutes still under them. Nothing floats over the text. From 1100px, footnotes
   move into a 14rem margin column; below that a tap on the number opens the note at the
   bottom. A note number never opens the line it sits on. After the text, a closed "Notas (n)"
   lists them all. The Markdown view has "Copiar" beside the file link.
@@ -394,7 +403,7 @@ in front of something, so only they have depth:
    filter, so a modest phone keeps its 30fps. Where the net runs behind the title (phones) or
    is small (the card, the Sobre mí panel), the shadow is at 60%.
 2. **What floats over the page**: Ajustes, a note, the player, the quote bar, "Sigue donde
-   quedaste", the arrow back to the top, a chapter's label, and Sobre mí when it opens beside a
+   quedaste", the arrow back to the top, and Sobre mí when it opens beside a
    text. Each has the raised surface `--up`, a lit upper edge `--edge` (the dark bars skip
    both) and the shadow `--lift`. A sheet on the bottom edge of a phone uses `--lift-up`,
    which is short so the line above it stays readable.
