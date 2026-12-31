@@ -62,12 +62,13 @@ it('is offered on a page as long as the arrow needs, and follows the page as it 
   expect(long()).toBe(true);
 });
 
-it('floats the arrow only where the margin beside the content holds it and its gaps', () => {
+it('floats the arrow only where the margin beside the content holds it and its gaps, scrollbar included', () => {
   const at = Number(css.match(/@media \(max-width: (\d+)(?:\.\d+)?px\) \{ \.to-top \{ display: none; \} \}/)?.[1]) + 1;
   const wrap = Number(css.match(/\.wrap \{ max-width: (\d+)px/)?.[1]);
   const content = wrap - 2 * 40;
-  // 16px from the edge, the 44px circle, and 16px before the text.
-  expect(at).toBe(content + 2 * (16 + 44 + 16));
+  // 16px from the edge, the 44px circle, and 16px before the text; a media query
+  // counts a classic scrollbar, up to 17px, as if it were page.
+  expect(at).toBe(content + 2 * (16 + 44 + 16) + 17);
   expect(css).toContain(`@media (min-width: ${at}px) { .js .to-start { display: none; } }`);
 });
 

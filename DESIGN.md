@@ -308,7 +308,7 @@ decoration that means nothing.
 - **Post:** a single column on a phone, with a progress hairline and a closed "En este
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
   the current one in the hue with a dot beside it. **One title opens at a time**: the chapter
-  nearest the pointer, or the one the keyboard is on. It opens over the net, right-aligned
+  nearest the pointer or the one the keyboard is on, whichever was used last. It opens over the net, right-aligned
   against its number, in two lines at most, and the other numbers stay where they were, in
   sight and clickable. It used to open them all at once, magnified, and that covered 157px of
   the prose: the way to find your place hid the place. What is lost is seeing every title
@@ -375,7 +375,8 @@ decoration that means nothing.
   is for looking and not for keeping, goes beside the last edition. The file is made from the
   source text already in the page, so it works with no signal; without JS it is a plain link.
 - **Back to the start:** the arrow floats only where the margin beside the content holds its
-  44px and 16px on either side without touching a word: from 1312px. Narrower, it lay on the
+  44px and 16px on either side without touching a word: from 1329px, which
+  leaves room for a classic scrollbar of up to 17px. Narrower, it lay on the
   line being read, so there "↑ Volver al principio" is part of the page instead, where going
   back is wanted: at the end of the open notes and at the end of the page. Every page has one
   or the other as soon as it is 2.5 screens long, which today means the posts, the landing and,
