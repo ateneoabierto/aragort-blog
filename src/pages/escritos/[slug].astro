@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Net from '../../components/Net.astro';
 import Mail from '../../components/Mail.astro';
 import Signature from '../../components/Signature.astro';
+import ToStart from '../../components/ToStart.astro';
 import { getPosts, type Post } from '../../lib/collection';
 import { formatDateEs } from '../../lib/posts';
 import { postVersion, versionLine } from '../../lib/versions';
@@ -34,7 +35,7 @@ const version = versionLine(history);
 const source = await servedMarkdown(post.file, post.date.slice(0, 4));
 const filename = `${post.id}.md`;
 ---
-<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title} schema={article(post, history?.edited ?? null)}>
+<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title} toStart={false} schema={article(post, history?.edited ?? null)}>
   <article class="wrap post" data-slug={post.slug} data-minutes={post.minutes} data-has-rail-toc={chapters.length >= 3 ? '' : undefined}>
     <header class="post-head">
       <a class="back" href="/">← Escritos</a>
@@ -97,6 +98,7 @@ const filename = `${post.id}.md`;
         {next && <p class="next"><a href={`/escritos/${next.slug}/`}>{next.title}</a></p>}
         <p><a href="/">Todos los escritos</a></p>
       </section>
+      <ToStart />
     </div>
     <p class="on-paper">David Aragort, {post.date.slice(0, 4)}. {LICENCE.name}. {new URL(`/escritos/${post.slug}/`, Astro.site).href}</p>
     <section class="voz" data-voz aria-label="Lectura en voz alta" hidden>

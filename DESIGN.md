@@ -359,6 +359,13 @@ decoration that means nothing.
   share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
   item goes in the section it belongs to or gets its own. Only "Sigue leyendo" speaks up,
   with the next title at title size.
+- **Back to the start:** the arrow floats only where the margin beside the content holds its
+  44px and 16px on either side without touching a word: from 1312px. Narrower, it lay on the
+  line being read, so there "↑ Volver al principio" is part of the page instead, where going
+  back is wanted: at the end of the open notes and at the end of the page. Every page has one
+  or the other as soon as it is 2.5 screens long, which today means the posts, the landing and,
+  on a phone held sideways, Sobre mí. Without JS the link is always there. Both take the focus
+  to the start. The cost is that from the middle of a text on a phone the way up is a swipe.
 - **Citar:** selecting three words or more of the text offers "Copiar cita" (and "Compartir
   cita" where the browser shares): the words, the author, the title and a link that opens on
   them, marked in the hue. The bar is the player's: beside the words with a mouse, at the
@@ -387,7 +394,7 @@ in front of something, so only they have depth:
    filter, so a modest phone keeps its 30fps. Where the net runs behind the title (phones) or
    is small (the card, the Sobre mí panel), the shadow is at 60%.
 2. **What floats over the page**: Ajustes, a note, the player, the quote bar, "Sigue donde
-   quedaste", the way back to the top, a chapter's label, and Sobre mí when it opens beside a
+   quedaste", the arrow back to the top, a chapter's label, and Sobre mí when it opens beside a
    text. Each has the raised surface `--up`, a lit upper edge `--edge` (the dark bars skip
    both) and the shadow `--lift`. A sheet on the bottom edge of a phone uses `--lift-up`,
    which is short so the line above it stays readable.
